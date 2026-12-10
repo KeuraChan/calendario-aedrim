@@ -347,7 +347,7 @@ main {
     position: absolute;
     left: 0;
     right: 0;
-    z-index: 1200;
+    z-index: 2500;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
     scrollbar-width: thin;
     scrollbar-color: #444 transparent;
