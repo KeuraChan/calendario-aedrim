@@ -433,8 +433,31 @@ document.getElementById("busca").addEventListener("input", (e) => {
   );
 
   textosFiltrados.forEach(txt => {
+    // Linha 1: Ano (maior), Dia, Estação  ·  Linha 2: o evento
     const li = document.createElement("li");
-    li.innerText = `${txt} → ${ev.estacao} ${ev.dia}, Ano ${ev.ano}`;
+    li.className = "resultado";
+
+    const data = document.createElement("div");
+    data.className = "res-data";
+
+    const marcador = document.createElement("span");
+    marcador.className = `evento ${tipoDoEvento(ev)}`; // mesma forma do calendário
+
+    const ano = document.createElement("span");
+    ano.className = "res-ano";
+    ano.textContent = `Ano ${ev.ano}`;
+
+    const diaEstacao = document.createElement("span");
+    diaEstacao.className = "res-dia";
+    diaEstacao.textContent = `Dia ${ev.dia}, ${ev.estacao}`;
+
+    data.append(marcador, ano, diaEstacao);
+
+    const texto = document.createElement("div");
+    texto.className = "res-texto";
+    texto.textContent = txt;
+
+    li.append(data, texto);
     li.onclick = () => {
       irParaEvento(ev);
       lista.innerHTML = "";
@@ -574,6 +597,22 @@ document.addEventListener("keydown", (e) => {
 });
 
 
+
+// ==== BUSCA VIRA BARRA NO TOPO AO ROLAR ====
+// O CSS (position: sticky) faz a busca grudar; aqui só detectamos QUANDO grudou
+// para trocar o visual para "barra" (classe .fixa).
+(function buscaFixa() {
+  const container = document.getElementById("busca-container");
+  const sentinela = document.createElement("div");
+  sentinela.className = "busca-sentinela";
+  sentinela.setAttribute("aria-hidden", "true");
+  container.before(sentinela);
+
+  new IntersectionObserver(([e]) => {
+    const grudou = !e.isIntersecting && e.boundingClientRect.top < 0;
+    container.classList.toggle("fixa", grudou);
+  }).observe(sentinela);
+})();
 
 // ==== TELA DE ABERTURA: NUVENS SE ABRINDO ====
 (function abertura() {
