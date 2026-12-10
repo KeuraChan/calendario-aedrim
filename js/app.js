@@ -117,64 +117,206 @@ function getFaseDaLua(ano, estacao, dia) {
   return fases[faseIndex];
 }
 
+// ==== LINHA DO TEMPO DOS EVENTOS DEFINIDORES ====
+const DOT_Y = 17; // altura (px) do centro da bolinha dentro de cada item
+
+const tl = {
+  scroll: null,
+  trilho: null,
+  linha: null,
+  progresso: null,
+  eventos: [], // definidores em ordem cronológica (mais antigo primeiro)
+  itens: [], // <li> correspondentes
+  pontos: [], // posição Y do centro de cada bolinha dentro do trilho
+  foco: 0.4, // fração da altura do painel onde fica a "linha de leitura"
+  ativo: -1,
+  raf: 0,
+  timerCalendario: 0,
+  ignorarAte: 0, // evita sincronizar o calendário em scrolls programáticos
+};
+
+// chave cronológica: ano + estação (estação vai de 0 a 3)
+function chaveTempo(ano, estacao) {
+  return ano * 10 + estacoes.indexOf(estacao);
+}
+
 // Renderiza os eventos definidores
 function renderDefinidores() {
   const lista = document.getElementById("definidores");
   if (!lista) return;
   lista.innerHTML = "";
 
-  const estacaoOrdem = {
-    Primavera: 1,
-    Verão: 2,
-    Outono: 3,
-    Inverno: 4,
-  };
+  // só os definidores, do mais antigo para o mais novo (rolar para baixo = tempo avança)
+  const definidores = eventos
+    .filter((e) => e.definidor)
+    .sort((a, b) => {
+      if (a.ano !== b.ano) return a.ano - b.ano;
+      if (a.estacao !== b.estacao)
+        return estacoes.indexOf(a.estacao) - estacoes.indexOf(b.estacao);
+      return a.dia - b.dia;
+    });
 
-  // filtra só os definidores
-  const definidores = eventos.filter((e) => e.definidor);
-
-  // ordena do mais novo pro mais antigo
-  definidores.sort((a, b) => {
-    if (a.ano !== b.ano) return b.ano - a.ano; // ano desc
-    if (a.estacao !== b.estacao)
-      return estacaoOrdem[b.estacao] - estacaoOrdem[a.estacao]; // estacao desc
-    return b.dia - a.dia; // dia desc
-  });
-
-  // monta lista
-  definidores.forEach((ev) => {
+  tl.eventos = definidores;
+  tl.itens = definidores.map((ev) => {
     const li = document.createElement("li");
-    li.innerText = `${ev.eventos[0]} (${ev.estacao} ${ev.dia}, Ano ${ev.ano})`;
+
+    const ponto = document.createElement("span");
+    ponto.className = "tl-ponto";
+
+    const data = document.createElement("div");
+    data.className = "tl-data";
+    data.textContent = `Ano ${ev.ano} · ${ev.estacao}, dia ${ev.dia}`;
+
+    const texto = document.createElement("div");
+    texto.className = "tl-texto";
+    texto.textContent = ev.eventos.join(" ");
+
+    li.append(ponto, data, texto);
     li.onclick = () => irParaEvento(ev);
     lista.appendChild(li);
+    return li;
+  });
+
+  tl.scroll = document.getElementById("tl-scroll");
+  tl.trilho = document.getElementById("tl-trilho");
+  tl.linha = document.getElementById("tl-linha");
+  tl.progresso = document.getElementById("tl-progresso");
+
+  tl.scroll.addEventListener(
+    "scroll",
+    () => {
+      if (tl.raf) return;
+      tl.raf = requestAnimationFrame(() => {
+        tl.raf = 0;
+        atualizarTimeline(true);
+      });
+    },
+    { passive: true }
+  );
+  window.addEventListener("resize", () => {
+    if (menuModal.style.display === "flex") prepararTimeline();
   });
 }
 
-function irParaEvento(ev) {
-  // muda ano e estação
+// Mede o painel (só funciona com o menu visível)
+function medirTimeline() {
+  tl.pontos = tl.itens.map((li) => li.offsetTop + DOT_Y);
+  if (!tl.pontos.length) return;
+  const primeiro = tl.pontos[0];
+  const ultimo = tl.pontos[tl.pontos.length - 1];
+  tl.linha.style.top = primeiro + "px";
+  tl.linha.style.height = ultimo - primeiro + "px";
+}
+
+// Y da "linha de leitura" em coordenadas do trilho
+function yDoFoco() {
+  const sr = tl.scroll.getBoundingClientRect();
+  const tr = tl.trilho.getBoundingClientRect();
+  return sr.top + sr.height * tl.foco - tr.top;
+}
+
+// Atualiza preenchimento, bolinhas acesas, indicador de ano e calendário
+function atualizarTimeline(sincronizar) {
+  if (!tl.pontos.length) return;
+  const foco = yDoFoco();
+  const primeiro = tl.pontos[0];
+  const ultimo = tl.pontos[tl.pontos.length - 1];
+
+  // preenchimento contínuo da linha
+  const preenchido = Math.min(Math.max(foco, primeiro), ultimo) - primeiro;
+  tl.progresso.style.height = preenchido + "px";
+
+  // última bolinha que a linha já alcançou
+  let ativo = 0;
+  for (let i = 0; i < tl.pontos.length; i++) {
+    if (tl.pontos[i] <= foco + 2) ativo = i; // +2px: tolera arredondamento do scroll
+    else break;
+  }
+  if (ativo === tl.ativo) return;
+
+  const anterior = tl.eventos[tl.ativo];
+  tl.ativo = ativo;
+  tl.itens.forEach((li, i) => {
+    li.classList.toggle("passado", i < ativo);
+    li.classList.toggle("ativo", i === ativo);
+  });
+
+  // indicador de ano (anima para cima ao avançar, para baixo ao voltar)
+  const ev = tl.eventos[ativo];
+  const elAno = document.getElementById("tl-ano");
+  elAno.textContent = ev.ano;
+  document.getElementById("tl-estacao").textContent = `${ev.estacao}, dia ${ev.dia}`;
+  elAno.classList.remove("sobe", "desce");
+  if (anterior && anterior.ano !== ev.ano) {
+    void elAno.offsetWidth; // reinicia a animação
+    elAno.classList.add(ev.ano > anterior.ano ? "sobe" : "desce");
+  }
+
+  // calendário acompanha, mas só depois que o scroll "assenta"
+  if (sincronizar && Date.now() >= tl.ignorarAte) {
+    clearTimeout(tl.timerCalendario);
+    tl.timerCalendario = setTimeout(() => destacarEvento(ev, false), 120);
+  }
+}
+
+// Índice do último definidor que não é posterior ao ponto atual do calendário
+function indiceDoEventoAtual() {
+  const ref = chaveTempo(anoAtual, estacaoAtual);
+  let idx = 0;
+  tl.eventos.forEach((e, i) => {
+    if (chaveTempo(e.ano, e.estacao) <= ref) idx = i;
+  });
+  return idx;
+}
+
+function rolarParaIndice(i) {
+  const sr = tl.scroll.getBoundingClientRect();
+  const tr = tl.trilho.getBoundingClientRect();
+  const topoTrilho = tr.top - sr.top + tl.scroll.scrollTop;
+  tl.scroll.scrollTop = topoTrilho + tl.pontos[i] - sr.height * tl.foco;
+}
+
+// Chamado ao abrir o menu: dimensiona, posiciona no momento atual e acende as bolinhas
+function prepararTimeline() {
+  if (!tl.scroll || !tl.itens.length) return;
+  const h = tl.scroll.clientHeight;
+  document.getElementById("tl-espaco-topo").style.height =
+    Math.max(0, h * tl.foco - DOT_Y) + "px";
+  document.getElementById("tl-espaco-base").style.height =
+    Math.max(0, h * (1 - tl.foco) - DOT_Y) + "px";
+
+  medirTimeline();
+  tl.ignorarAte = Date.now() + 300; // posicionamento inicial não mexe no calendário
+  tl.ativo = -1;
+  rolarParaIndice(indiceDoEventoAtual());
+  atualizarTimeline(false);
+}
+
+// Muda o calendário para o ano/estação do evento e destaca o dia
+function destacarEvento(ev, rolar) {
   anoAtual = ev.ano;
   estacaoAtual = ev.estacao;
 
-  // atualiza os selects do HTML
   document.getElementById("estacao").value = estacaoAtual;
   document.getElementById("ano").value = anoAtual;
 
-  // redesenha o calendário
   renderCalendario();
 
-  // destaca o dia do evento
-  const dias = document.querySelectorAll("#calendario .dia");
-  dias.forEach((d) => {
+  document.querySelectorAll("#calendario .dia").forEach((d) => {
     if (parseInt(d.innerText) === ev.dia) {
       d.classList.add("selecionado");
-      d.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (rolar) d.scrollIntoView({ behavior: "smooth", block: "center" });
     } else {
       d.classList.remove("selecionado");
     }
   });
+}
 
+function irParaEvento(ev) {
+  clearTimeout(tl.timerCalendario);
+  destacarEvento(ev, true);
   fecharModal();
-  // opcional: já abre o modal do evento
+  // abre o modal do evento
   abrirModal(ev.dia, ev.eventos);
 }
 
@@ -346,6 +488,7 @@ const menuModal = document.getElementById("menu-definidores");
 
 toggleMenu.addEventListener("click", () => {
   menuModal.style.display = "flex"; // abre
+  prepararTimeline();
 });
 
 // Fechar clicando fora do conteúdo
