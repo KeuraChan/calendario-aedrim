@@ -88,6 +88,25 @@ const eventosCampanha = [
     comemorativa: false,
   },
   {
+    ano: 4890,
+    estacao: "Verão",
+    dia: 91,
+    eventos: [
+      "Em Yukovia na formada aldeia de Marimaar, cavaleiros são avistados cavalgando no horizonte da cidade. Domingus e Mikhael cavalgam na direção deles e descobrem um grupo de Mercenários liderado por um Hobgoblin",
+	  "Eles conversam com o grupo e descobrem que existe um grupo maior que negociou com outra aldeia para atacar"	
+    ],
+    comemorativa: false,
+  },
+	{
+    ano: 4890,
+    estacao: "Primavera",
+    dia: 01,
+    eventos: [
+      "O grupo de mercenários cavalgam para a cidade tentando fechr um acordo, mas com convencimento de Domingus e Mikhael eles conseguem descobrir a cidade e local do acampamento dos mercenários.",	
+    ],
+    comemorativa: false,
+  },
+  {
     ano: 4892,
     estacao: "Verão",
     dia: 10,
