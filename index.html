@@ -6,7 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Calendário de Aedrim</title>
     <link rel="stylesheet" href="css/style.css">
-    <!-- ⚡ eventos.js deve vir antes de app.js -->
+    <!-- ⚡ Ordem importa: config → eventos-fixos → campanha → eventos → app -->
+    <script src="data/config.js" defer></script>
+    <script src="data/eventos-fixos.js" defer></script>
+    <script src="data/campanha.js" defer></script>
     <script src="data/eventos.js" defer></script>
     <script src="js/app.js" defer></script>
 </head>
@@ -78,5 +81,4 @@
 </body>
 
 </html>
-
 
