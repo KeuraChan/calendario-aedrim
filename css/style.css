@@ -150,7 +150,7 @@ h1 {
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(0, 0, 0, 0.6);
+    background: rgba(0, 0, 0, 0.35);
     z-index: 2000;
     justify-content: flex-start;
     align-items: stretch;
@@ -160,11 +160,14 @@ h1 {
 .menu-conteudo {
     background: #1a1a1a;
     color: #eee;
-    width: 300px;
-    max-width: 80%;
-    height: 90vh;
-    padding: 20px;
-    overflow-y: auto;
+    width: 360px;
+    max-width: 88%;
+    height: 100%;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-sizing: border-box;
     box-shadow: 2px 0 8px rgba(0, 0, 0, 0.4);
 }
 
@@ -380,10 +383,170 @@ h1 {
   background: #f0f0f0;
 }
 
+/* ======== MENU: LINHA DO TEMPO DOS EVENTOS DEFINIDORES ======== */
+.tl-cabecalho {
+    flex: none;
+    padding: 18px 20px 12px;
+    background: linear-gradient(#1c1c1c, #151515);
+    border-bottom: 1px solid #2c2c2c;
+}
 
+.tl-cabecalho h2 {
+    margin: 0 0 6px;
+    font-size: 18px;
+}
 
+#tl-indicador {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    overflow: hidden;
+}
 
+#tl-ano {
+    font-size: 42px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 14px rgba(245, 66, 66, 0.55);
+}
 
+#tl-estacao {
+    font-size: 14px;
+    color: #aaa;
+}
 
+#tl-ano.sobe { animation: tl-sobe 0.25s ease-out; }
+#tl-ano.desce { animation: tl-desce 0.25s ease-out; }
 
+@keyframes tl-sobe {
+    from { transform: translateY(60%); opacity: 0; }
+    to { transform: none; opacity: 1; }
+}
 
+@keyframes tl-desce {
+    from { transform: translateY(-60%); opacity: 0; }
+    to { transform: none; opacity: 1; }
+}
+
+.tl-dica {
+    margin: 6px 0 0;
+    font-size: 11px;
+    color: #777;
+}
+
+.tl-scroll {
+    position: relative;
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #444 transparent;
+}
+
+.tl-espaco { flex: none; }
+
+.tl-trilho { position: relative; }
+
+/* linha base + preenchimento que acompanha o scroll */
+.tl-linha {
+    position: absolute;
+    left: 28px;
+    width: 2px;
+    background: #333;
+    border-radius: 2px;
+}
+
+.tl-progresso {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 0;
+    border-radius: 2px;
+    background: linear-gradient(#ff8a8a, #f54242);
+    box-shadow: 0 0 8px rgba(245, 66, 66, 0.8);
+}
+
+.menu-conteudo .tl-trilho ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.menu-conteudo .tl-trilho li {
+    position: relative;
+    margin: 0;
+    padding: 6px 20px 20px 62px;
+    border-radius: 0;
+    background: transparent;
+    cursor: pointer;
+    opacity: 0.45;
+    transition: opacity 0.3s;
+}
+
+.menu-conteudo .tl-trilho li:hover { background: transparent; opacity: 0.85; }
+.menu-conteudo .tl-trilho li.passado { opacity: 0.7; }
+.menu-conteudo .tl-trilho li.ativo { opacity: 1; }
+
+.tl-ponto {
+    position: absolute;
+    left: 22px;
+    top: 10px;
+    width: 14px;
+    height: 14px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: #2a2a2a;
+    border: 2px solid #555;
+    transition: background 0.3s, border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+}
+
+/* bolinha acesa: já alcançada pela linha */
+.passado .tl-ponto,
+.ativo .tl-ponto {
+    background: #f54242;
+    border-color: #ff9a9a;
+    box-shadow: 0 0 8px 2px rgba(245, 66, 66, 0.55);
+}
+
+.ativo .tl-ponto {
+    transform: scale(1.4);
+    animation: tl-pulso 1.6s ease-in-out infinite;
+}
+
+@keyframes tl-pulso {
+    0%, 100% { box-shadow: 0 0 8px 2px rgba(245, 66, 66, 0.6); }
+    50% { box-shadow: 0 0 16px 6px rgba(245, 66, 66, 0.9); }
+}
+
+.tl-data {
+    margin-bottom: 4px;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #f58a8a;
+}
+
+.tl-texto {
+    font-size: 14px;
+    line-height: 1.4;
+    color: #ddd;
+}
+
+.ativo .tl-texto { color: #fff; }
+
+/* dia destacado no calendário ao navegar pela linha do tempo */
+.dia.selecionado {
+    outline: 3px solid #f54242;
+    outline-offset: -3px;
+    box-shadow: 0 0 12px rgba(245, 66, 66, 0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ativo .tl-ponto,
+    #tl-ano.sobe,
+    #tl-ano.desce { animation: none; }
+    .tl-ponto, .menu-conteudo .tl-trilho li { transition: none; }
+}
