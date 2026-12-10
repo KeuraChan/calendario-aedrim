@@ -14,14 +14,25 @@ const modalEventos = document.getElementById("modal");
 function renderCalendario() {
   const cal = document.getElementById("calendario");
   cal.innerHTML = "";
-  document.getElementById(
-    "titulo"
-  ).innerText = `${estacaoAtual} - Ano ${anoAtual}`;
+  const titulo = document.getElementById("titulo");
+  const novoTitulo = `${estacaoAtual} · Ano ${anoAtual}`;
+  if (titulo.textContent !== novoTitulo) {
+    titulo.textContent = novoTitulo;
+    titulo.classList.remove("trocou");
+    void titulo.offsetWidth; // reinicia a animação
+    titulo.classList.add("trocou");
+  }
 
   for (let d = 1; d <= diasPorEstacao[estacaoAtual]; d++) {
     const dia = document.createElement("div");
     dia.classList.add("dia");
-    dia.innerText = d;
+    dia.dataset.dia = d;
+    dia.style.setProperty("--i", d); // atraso da animação de entrada
+
+    const num = document.createElement("span");
+    num.className = "num";
+    num.textContent = d;
+    dia.appendChild(num);
 
     // Busca eventos do dia
     const eventosDoDia = eventos.filter(
@@ -32,56 +43,55 @@ function renderCalendario() {
     );
 
     if (eventosDoDia.length > 0) {
-      // Cria um container para os marcadores
+      dia.classList.add("tem-evento");
+      if (eventosDoDia.some((e) => e.definidor)) dia.classList.add("tem-definidor");
+      else if (eventosDoDia.some((e) => e.comemorativa)) dia.classList.add("tem-comemorativo");
+
+      // Marcadores (formas desenhadas no CSS)
       const containerMarcadores = document.createElement("div");
-      containerMarcadores.style.display = "flex";
-      containerMarcadores.style.gap = "3px";
-      containerMarcadores.style.marginTop = "5px";
-      containerMarcadores.style.justifyContent = "center";
+      containerMarcadores.className = "marcadores";
 
       eventosDoDia.forEach((evento) => {
-        const marcador = document.createElement("div");
-        marcador.classList.add("evento");
-
-        if (evento.definidor) {
-          marcador.innerText = "◆";
-          marcador.style.background = "red";
-          marcador.style.color = "white";
-        } else if (evento.comemorativa) {
-          marcador.innerText = "★";
-          marcador.style.background = "gold";
-          marcador.style.color = "black";
-        } else {
-          marcador.innerText = "●";
-          marcador.style.background = "#3a8dde";
-          marcador.style.color = "white";
-        }
-
+        const marcador = document.createElement("span");
+        marcador.classList.add("evento", tipoDoEvento(evento));
         containerMarcadores.appendChild(marcador);
       });
 
       dia.appendChild(containerMarcadores);
 
-      // Clique abre o modal com todos os eventos do dia
-      dia.onclick = () => {
-        const listaEventos = eventosDoDia.flatMap((e) => e.eventos);
-        abrirModal(
-          d,
-          listaEventos,
-          eventosDoDia.some((e) => e.comemorativa)
-        );
+      // Clique: animação de onda + abre o modal com todos os eventos do dia
+      dia.onclick = (e) => {
+        ondaNoCard(dia, e);
+        abrirModal(d);
       };
     }
 
-    // Ícone da lua
-    // Ícone da lua como fundo
+    // Fase da lua: o PNG vira máscara e ganha a cor do tema (ver .dia::after)
     const lua = getFaseDaLua(anoAtual, estacaoAtual, d);
-    dia.style.backgroundImage = `url("assets/${lua}")`;
-    dia.style.backgroundRepeat = "no-repeat";
-    dia.style.backgroundPosition = "center 70%";
+    // URL absoluta: evita diferenças entre navegadores ao resolver url() dentro de var()
+    dia.style.setProperty("--lua", `url("${new URL("assets/" + lua, document.baseURI).href}")`);
 
     cal.appendChild(dia);
   }
+}
+
+function tipoDoEvento(e) {
+  if (e.definidor) return "definidor";
+  if (e.comemorativa) return "comemorativo";
+  return "unico";
+}
+
+// Onda que se espalha a partir do ponto clicado
+function ondaNoCard(card, e) {
+  const r = card.getBoundingClientRect();
+  const onda = document.createElement("span");
+  onda.className = "onda";
+  const x = e && e.clientX ? e.clientX - r.left : r.width / 2;
+  const y = e && e.clientY ? e.clientY - r.top : r.height / 2;
+  onda.style.left = x + "px";
+  onda.style.top = y + "px";
+  card.appendChild(onda);
+  onda.addEventListener("animationend", () => onda.remove());
 }
 
 // ==== FASES DA LUA ====
@@ -181,6 +191,11 @@ function renderDefinidores() {
   tl.trilho = document.getElementById("tl-trilho");
   tl.linha = document.getElementById("tl-linha");
   tl.progresso = document.getElementById("tl-progresso");
+  if (!tl.scroll || !tl.trilho || !tl.linha || !tl.progresso) {
+    console.error("Linha do tempo: faltam elementos #tl-* no index.html");
+    tl.itens = [];
+    return;
+  }
 
   tl.scroll.addEventListener(
     "scroll",
@@ -303,7 +318,7 @@ function destacarEvento(ev, rolar) {
   renderCalendario();
 
   document.querySelectorAll("#calendario .dia").forEach((d) => {
-    if (parseInt(d.innerText) === ev.dia) {
+    if (Number(d.dataset.dia) === ev.dia) {
       d.classList.add("selecionado");
       if (rolar) d.scrollIntoView({ behavior: "smooth", block: "center" });
     } else {
@@ -317,11 +332,31 @@ function irParaEvento(ev) {
   destacarEvento(ev, true);
   fecharModal();
   // abre o modal do evento
-  abrirModal(ev.dia, ev.eventos);
+  abrirModal(ev.dia);
+}
+
+// ==== ABRIR / FECHAR COM ANIMAÇÃO ====
+const DURACAO_FECHAR = 260; // ms, igual às animações "fechando" do CSS
+
+function abrirOverlay(el) {
+  clearTimeout(el._timerFechar);
+  el.classList.remove("fechando");
+  el.style.display = "flex";
+}
+
+function fecharOverlay(el) {
+  if (el.style.display !== "flex" || el.classList.contains("fechando")) return;
+  const fim = () => {
+    el.style.display = "none";
+    el.classList.remove("fechando");
+  };
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return fim();
+  el.classList.add("fechando");
+  el._timerFechar = setTimeout(fim, DURACAO_FECHAR);
 }
 
 // Abre modal de eventos
-function abrirModal(dia, listaEventos) {
+function abrirModal(dia) {
   const eventosDoDia = eventos.filter(
     (e) =>
       e.estacao === estacaoAtual &&
@@ -329,74 +364,50 @@ function abrirModal(dia, listaEventos) {
       (e.ano === anoAtual || (e.comemorativa && anoAtual >= e.ano))
   );
 
-  // monta título
-  let titulo = `${dia} de ${estacaoAtual}, Ano ${anoAtual}`;
-  if (eventosDoDia.some((e) => e.definidor)) titulo += " 🔴 (Evento Definidor)";
-  else if (eventosDoDia.some((e) => e.comemorativa))
-    titulo += " 🌟 (Comemorativo)";
-
-  document.getElementById("modal-data").innerText = titulo;
+  // título + selo do tipo principal do dia
+  const h2 = document.getElementById("modal-data");
+  h2.textContent = `${dia} de ${estacaoAtual}, Ano ${anoAtual}`;
+  let selo = null;
+  if (eventosDoDia.some((e) => e.definidor)) selo = ["definidor", "Evento Definidor"];
+  else if (eventosDoDia.some((e) => e.comemorativa)) selo = ["comemorativo", "Comemorativo"];
+  if (selo) {
+    const s = document.createElement("span");
+    s.className = `selo ${selo[0]}`;
+    s.textContent = selo[1];
+    h2.appendChild(s);
+  }
 
   const lista = document.getElementById("modal-eventos");
   lista.innerHTML = "";
 
-  // separa por tipo
-  const definidores = eventosDoDia.filter((e) => e.definidor);
-  const comemorativos = eventosDoDia.filter(
-    (e) => e.comemorativa && !e.definidor
-  );
-  const normais = eventosDoDia.filter((e) => !e.comemorativa && !e.definidor);
+  // definidores → comemorativos → únicos, com separador entre os grupos
+  const grupos = [
+    ["definidor", eventosDoDia.filter((e) => e.definidor)],
+    ["comemorativo", eventosDoDia.filter((e) => e.comemorativa && !e.definidor)],
+    ["unico", eventosDoDia.filter((e) => !e.comemorativa && !e.definidor)],
+  ].filter(([, evs]) => evs.length);
 
-  // --- Eventos definidores ---
-  definidores.forEach((ev) => {
-    ev.eventos.forEach((txt) => {
-      const li = document.createElement("li");
-      li.innerText = txt + " 🔴";
-      li.style.color = "red";
-      li.style.fontWeight = "bold";
-      lista.appendChild(li);
-    });
+  let i = 0;
+  grupos.forEach(([tipo, evs], g) => {
+    if (g > 0) {
+      const sep = document.createElement("li");
+      sep.className = "separador";
+      sep.setAttribute("aria-hidden", "true");
+      lista.appendChild(sep);
+    }
+    evs.forEach((ev) =>
+      ev.eventos.forEach((txt) => {
+        const li = document.createElement("li");
+        li.className = `item ${tipo}`;
+        li.style.setProperty("--i", i++); // entrada em cascata
+        li.textContent = txt;
+        lista.appendChild(li);
+      })
+    );
   });
 
-  // separador
-  if (definidores.length && (comemorativos.length || normais.length)) {
-    const hr = document.createElement("hr");
-    hr.style.border = "none";
-    hr.style.borderTop = "1px solid #ccc";
-    hr.style.margin = "8px 0";
-    lista.appendChild(hr);
-  }
-
-  // --- Eventos comemorativos ---
-  comemorativos.forEach((ev) => {
-    ev.eventos.forEach((txt) => {
-      const li = document.createElement("li");
-      li.innerText = txt + " 🌟";
-      li.style.color = "gold";
-      li.style.fontWeight = "bold";
-      lista.appendChild(li);
-    });
-  });
-
-  // separador
-  if (comemorativos.length && normais.length) {
-    const hr = document.createElement("hr");
-    hr.style.border = "none";
-    hr.style.borderTop = "1px solid #ccc";
-    hr.style.margin = "8px 0";
-    lista.appendChild(hr);
-  }
-
-  // --- Eventos normais ---
-  normais.forEach((ev) => {
-    ev.eventos.forEach((txt) => {
-      const li = document.createElement("li");
-      li.innerText = txt;
-      lista.appendChild(li);
-    });
-  });
-
-  modalEventos.style.display = "flex";
+  lista.scrollTop = 0;
+  abrirOverlay(modalEventos);
 }
 
 // --- BUSCA GLOBAL ---
@@ -443,9 +454,48 @@ document.getElementById("busca").addEventListener("input", (e) => {
 
 // Fecha modal
 function fecharModal() {
-  modalEventos.style.display = "none";
-  document.getElementById("menu-definidores").style.display = "none";
+  fecharOverlay(modalEventos);
+  fecharOverlay(menuModal);
 }
+
+// ==== PAINEL DE BAIXO (celular): arrastar para baixo fecha ====
+(function arrastarParaFechar() {
+  const painel = document.getElementById("modal-conteudo");
+  const topo = painel.querySelector(".modal-topo");
+  let arrasto = null;
+
+  topo.addEventListener("pointerdown", (e) => {
+    if (!matchMedia("(max-width: 640px)").matches) return;
+    if (e.target.closest("#fechar")) return;
+    arrasto = { y: e.clientY, dy: 0 };
+    painel.classList.add("arrastando");
+  });
+
+  window.addEventListener("pointermove", (e) => {
+    if (!arrasto) return;
+    arrasto.dy = Math.max(0, e.clientY - arrasto.y);
+    painel.style.transform = `translateY(${arrasto.dy}px)`;
+  });
+
+  const soltar = () => {
+    if (!arrasto) return;
+    const dy = arrasto.dy;
+    arrasto = null;
+    painel.classList.remove("arrastando");
+    if (dy > 90) {
+      painel.style.setProperty("--saida", dy + "px"); // continua de onde o dedo soltou
+      fecharModal();
+      setTimeout(() => {
+        painel.style.transform = "";
+        painel.style.removeProperty("--saida");
+      }, DURACAO_FECHAR);
+    } else {
+      painel.style.transform = ""; // volta com transição (CSS)
+    }
+  };
+  window.addEventListener("pointerup", soltar);
+  window.addEventListener("pointercancel", soltar);
+})();
 
 // Troca estação pelo select
 function mudarEstacao() {
@@ -487,14 +537,27 @@ const toggleMenu = document.getElementById("toggle-menu");
 const menuModal = document.getElementById("menu-definidores");
 
 toggleMenu.addEventListener("click", () => {
-  menuModal.style.display = "flex"; // abre
+  abrirOverlay(menuModal);
   prepararTimeline();
 });
+
+// Botão ✖ do menu (essencial no celular, onde o menu ocupa a tela toda)
+document.getElementById("tl-fechar").addEventListener("click", () => {
+  fecharOverlay(menuModal);
+});
+
+// Legenda: no celular não existe "hover", então abre/fecha com toque
+const legenda = document.getElementById("legenda");
+legenda.addEventListener("click", (e) => {
+  e.stopPropagation();
+  legenda.classList.toggle("aberta");
+});
+document.addEventListener("click", () => legenda.classList.remove("aberta"));
 
 // Fechar clicando fora do conteúdo
 menuModal.addEventListener("click", (e) => {
   if (e.target === menuModal) {
-    menuModal.style.display = "none";
+    fecharOverlay(menuModal);
   }
 });
 
@@ -507,13 +570,44 @@ modalEventos.addEventListener("click", (e) => {
 
 // Opcional: fechar com ESC
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") {
-    menuModal.style.display = "none";
-    fecharModal();
-  }
+  if (e.key === "Escape") fecharModal();
 });
 
 
+
+// ==== TELA DE ABERTURA: NUVENS SE ABRINDO ====
+(function abertura() {
+  const tela = document.getElementById("abertura");
+  if (!tela) return;
+
+  const TEMPO_MINIMO = 1200; // ms na tela, para a animação não "piscar" em conexões rápidas
+  const TEMPO_MAXIMO = 7000; // abre mesmo se algo demorar demais (ex.: fonte sem internet)
+  const DURACAO_ABRIR = 2100; // igual à transição mais longa das nuvens no CSS
+  const reduzir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const paginaCarregou = new Promise((ok) => {
+    if (document.readyState === "complete") ok();
+    else window.addEventListener("load", ok, { once: true });
+  });
+  const fontesCarregaram = document.fonts ? document.fonts.ready : Promise.resolve();
+  const limite = new Promise((ok) => setTimeout(ok, TEMPO_MAXIMO));
+
+  let aberta = false;
+  function abrir() {
+    if (aberta) return;
+    aberta = true;
+    tela.classList.add("abrindo");
+    document.body.classList.remove("carregando"); // libera as animações do site
+    setTimeout(() => tela.remove(), reduzir ? 350 : DURACAO_ABRIR);
+  }
+
+  Promise.race([Promise.all([paginaCarregou, fontesCarregaram]), limite]).then(() => {
+    const espera = reduzir ? 0 : Math.max(0, TEMPO_MINIMO - performance.now());
+    setTimeout(abrir, espera);
+  });
+
+  tela.addEventListener("click", abrir); // clique pula a espera
+})();
 
 document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("estacao").value = estacaoAtual;

@@ -1,180 +1,823 @@
+/* ======== PALETA ======== */
+/* Tudo parte da linha do tempo: fundo escuro, carmesim brilhante e dourado. */
+:root {
+    --fundo: #121214;
+    --painel: rgba(22, 22, 26, 0.86);
+    --painel-solido: #1a1a1d;
+    --painel-claro: #232328;
+    --borda: #2e2e34;
+    --borda-clara: #3d3d45;
+    --texto: #ece6da;
+    --texto-suave: #a69f92;
+    --texto-fraco: #6f6a62;
+    --carmesim: #f54242;
+    --carmesim-claro: #ff8a8a;
+    --carmesim-escuro: #8f1d1d;
+    --brilho: rgba(245, 66, 66, 0.55);
+    --ouro: #e9b949;
+    --ouro-claro: #ffd97a;
+    --azul: #6aa7e0;
+    --fonte-titulo: "Cinzel", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    --raio: 12px;
+    --mola: cubic-bezier(0.34, 1.4, 0.64, 1); /* leve "quique" no fim */
+    --suave: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ======== BASE ======== */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+::selection {
+    background: var(--carmesim);
+    color: #fff;
+}
+
 /* ======== LAYOUT GERAL ======== */
 body {
     font-family: "Segoe UI", Arial, sans-serif;
-    background: #f9f9f9;
-    color: #222;
+    color: var(--texto);
     display: flex;
     flex-direction: column;
     align-items: center;
     margin: 0;
-    padding: 20px;
+    padding: 24px 20px 40px;
+    min-height: 100vh;
+    background-color: var(--fundo);
+    /* mapa escurecido + vinheta avermelhada nas bordas */
+    background-image:
+        radial-gradient(ellipse at center, rgba(18, 18, 20, 0.35) 0%, rgba(18, 18, 20, 0.85) 70%, rgba(40, 8, 8, 0.95) 100%),
+        url("../assets/AedrimMap.jpg");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
 }
 
-/* ======== TÍTULO ======== */
-h1 {
-    margin-bottom: 5px;
-    color: #fefefe;
-    font-size: 32px;
-    font-weight: bold;
-    letter-spacing: 1px;
+#container {
+    width: 100%;
+    max-width: 1100px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
-#titulo {
-    font-size: 20px;
-    font-weight: bold;
-    margin: 10px 0 20px;
-    display: block;
-    color: #222;
+main {
+    width: 100%;
+}
+
+/* ======== TÍTULO / MARCA ======== */
+.marca {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0 56px 18px;
+    font-family: var(--fonte-titulo);
+    font-weight: 700;
+    color: var(--texto);
+    letter-spacing: 2px;
+    line-height: 1;
+    animation: surgir 0.7s var(--suave) both;
+}
+
+.emblema {
+    width: clamp(44px, 9vw, 62px);
+    height: auto;
+    flex: none;
+    color: var(--ouro);
+    filter: drop-shadow(0 0 10px rgba(233, 185, 73, 0.35));
+    animation: girar-emblema 60s linear infinite;
+}
+
+.emblema-lua {
+    fill: var(--carmesim);
+    filter: drop-shadow(0 0 3px var(--carmesim));
+}
+
+.emblema-estrela {
+    fill: var(--ouro-claro);
+    transform-origin: 30.5px 21px;
+    animation: cintilar 2.4s ease-in-out infinite;
+}
+
+.marca-texto {
+    display: flex;
+    flex-direction: column;
+    font-size: clamp(30px, 7vw, 48px);
+    text-transform: uppercase;
+    background: linear-gradient(180deg, #fff 0%, #f1dcc0 55%, #c79a5a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.8));
+}
+
+.marca-texto small {
+    font-size: 0.34em;
+    letter-spacing: 4px;
+    margin-bottom: 4px;
+    color: var(--carmesim-claro);
+    -webkit-text-fill-color: var(--carmesim-claro);
+}
+
+@keyframes girar-emblema {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes cintilar {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.7); }
+}
+
+@keyframes surgir {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: none; }
+}
+
+/* ======== BOTÃO DA LINHA DO TEMPO ======== */
+#toggle-menu {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding: 11px 22px 11px 16px;
+    font-family: var(--fonte-titulo);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--texto);
+    background: linear-gradient(180deg, #26262b, #18181b);
+    border: 1px solid rgba(245, 66, 66, 0.45);
+    border-radius: 999px;
+    box-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 0 0 0 var(--brilho);
+    cursor: pointer;
+    overflow: hidden;
+    transition: border-color 0.25s, box-shadow 0.25s, transform 0.2s var(--mola);
+    animation: surgir 0.7s 0.1s var(--suave) both;
+}
+
+/* faixa de luz que atravessa o botão no hover */
+#toggle-menu::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, rgba(255, 138, 138, 0.18) 50%, transparent 70%);
+    transform: translateX(-100%);
+    transition: transform 0.6s var(--suave);
+}
+
+#toggle-menu:hover {
+    border-color: var(--carmesim);
+    box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 0 16px 2px var(--brilho);
+    transform: translateY(-1px);
+}
+
+#toggle-menu:hover::after {
+    transform: translateX(100%);
+}
+
+#toggle-menu:active {
+    transform: scale(0.96);
+}
+
+#toggle-menu:focus-visible {
+    outline: 2px solid var(--carmesim-claro);
+    outline-offset: 3px;
+}
+
+.icone-tl {
+    width: 22px;
+    height: 22px;
+    flex: none;
+    color: var(--carmesim-claro);
+}
+
+.icone-tl circle {
+    fill: var(--carmesim);
+    filter: drop-shadow(0 0 2px var(--carmesim));
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+/* bolinhas acendem em sequência no hover, como na linha do tempo */
+#toggle-menu:hover .icone-tl circle {
+    animation: acender 0.9s ease-in-out infinite;
+}
+#toggle-menu:hover .icone-tl circle:nth-of-type(2) { animation-delay: 0.15s; }
+#toggle-menu:hover .icone-tl circle:nth-of-type(3) { animation-delay: 0.3s; }
+
+@keyframes acender {
+    0%, 100% { transform: scale(1); fill: var(--carmesim); }
+    50% { transform: scale(1.35); fill: var(--carmesim-claro); }
 }
 
 /* ======== NAVEGAÇÃO ======== */
 #navegacao {
-    margin: 15px 0 25px;
-    font-size: 16px;
+    margin: 0 auto 14px;
+    padding: 10px 18px;
+    font-size: 15px;
     display: flex;
-    gap: 15px;
+    gap: 10px 14px;
     align-items: center;
     flex-wrap: wrap;
     justify-content: center;
+    width: fit-content;
+    max-width: 100%;
+    background: var(--painel);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(6px);
+    animation: surgir 0.7s 0.15s var(--suave) both;
 }
 
-#navegacao label, #navegacao span {
-    font-weight: bold;
-    margin-right: 5px;
-    color: #fefefe;
+#navegacao label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--texto-suave);
 }
 
 #navegacao select,
 #navegacao input {
-    padding: 6px 10px;
+    padding: 7px 10px;
     font-size: 15px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    background: #fff;
-    transition: border-color 0.3s, box-shadow 0.3s;
+    color: var(--texto);
+    background: var(--painel-claro);
+    border: 1px solid var(--borda-clara);
+    border-radius: 8px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#navegacao input[type="number"] {
+    width: 90px;
 }
 
 #navegacao select:focus,
 #navegacao input:focus {
-    border-color: #3a8dde;
-    box-shadow: 0 0 4px rgba(58, 141, 222, 0.5);
+    border-color: var(--carmesim);
+    box-shadow: 0 0 0 3px rgba(245, 66, 66, 0.25);
     outline: none;
 }
 
-/* Botões extras (se precisar futuramente) */
-#navegacao button {
-    background: #3a8dde;
-    color: #fff;
-    border: none;
-    padding: 8px 14px;
-    cursor: pointer;
-    border-radius: 6px;
-    transition: background 0.3s;
-    font-size: 15px;
+#titulo {
+    display: block;
+    margin-left: 6px;
+    padding-left: 14px;
+    border-left: 1px solid var(--borda-clara);
+    font-family: var(--fonte-titulo);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--texto);
 }
 
-#navegacao button:hover {
-    background: #3276c5;
+/* troca de estação/ano: título dá uma "piscada" */
+#titulo.trocou {
+    animation: surgir 0.4s var(--suave);
+}
+
+/* ======== BARRA DE BUSCA ======== */
+#busca-container {
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto 20px;
+    position: relative; /* mantém a lista colada ao input */
+    animation: surgir 0.7s 0.2s var(--suave) both;
+}
+
+.icone-busca {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    transform: translateY(-50%);
+    color: var(--texto-fraco);
+    pointer-events: none;
+    transition: color 0.2s;
+}
+
+/* o ícone fica antes do input; usa o :focus-within do container */
+#busca-container:focus-within .icone-busca {
+    color: var(--carmesim-claro);
+}
+
+#busca {
+    width: 100%;
+    padding: 12px 18px 12px 44px;
+    font-size: 16px; /* 16px evita o zoom automático no iPhone */
+    color: var(--texto);
+    background: var(--painel);
+    border: 1px solid var(--borda-clara);
+    border-radius: 999px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(6px);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#busca::placeholder {
+    color: var(--texto-fraco);
+}
+
+#busca:focus {
+    border-color: var(--carmesim);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), 0 0 0 3px rgba(245, 66, 66, 0.22);
+}
+
+#resultados-busca {
+    margin: 8px 0 0;
+    list-style: none;
+    padding: 6px;
+    background: var(--painel-solido);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    max-height: min(340px, 60vh);
+    overflow-y: auto;
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 1200;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+    scrollbar-width: thin;
+    scrollbar-color: #444 transparent;
+    transform-origin: top center;
+    animation: abrir-lista 0.22s var(--suave);
+}
+
+#resultados-busca:empty {
+    display: none;
+}
+
+@keyframes abrir-lista {
+    from { opacity: 0; transform: translateY(-6px) scaleY(0.96); }
+    to { opacity: 1; transform: none; }
+}
+
+#resultados-busca li {
+    padding: 10px 12px;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--texto);
+    border-radius: 8px;
+    transition: background 0.15s, padding-left 0.2s;
+}
+
+#resultados-busca li:hover {
+    background: var(--painel-claro);
+    padding-left: 16px;
+    box-shadow: inset 3px 0 0 var(--carmesim);
 }
 
 /* ======== CALENDÁRIO ======== */
-#calendario {
-    display: grid;
-    /* 10 dias por semana */
-    grid-template-columns: repeat(10, 100px);
-    grid-auto-rows: 100px;
-    border: 1px solid #ccc;
-    background: #fff;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-    margin-top: 10px;
-    padding-bottom: 7px;
+.calendario-wrap {
+    width: 100%;
+    padding: 10px;
+    background: var(--painel);
+    border: 1px solid var(--borda);
+    border-radius: 16px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(6px);
 }
 
-/* Cabeçalho da semana (Dia 1 até Dia 10) */
-.cabecalho-dia {
-    text-align: center;
-    font-weight: bold;
-    background: #f0f0f0;
-    border: 1px solid #ddd;
-    padding: 8px 0;
-    font-size: 14px;
+#calendario {
+    display: grid;
+    /* 10 dias por semana, colunas fluidas */
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
 }
 
 /* Quadrados dos dias */
 .dia {
-    border: 1px solid #ddd;
-    padding: 5px;
-    text-align: right;
-    font-size: 14px;
     position: relative;
+    aspect-ratio: 1 / 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 6px 7px;
+    overflow: hidden;
+    font-size: clamp(11px, 1.3vw, 14px);
+    text-align: right;
+    color: var(--texto-suave);
+    background: linear-gradient(160deg, #222227 0%, #19191c 100%);
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    cursor: default;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.2s var(--mola), border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    /* entrada em cascata ao trocar de estação */
+    animation: dia-entra 0.45s var(--suave) both;
+    animation-delay: calc(var(--i, 0) * 5ms);
+}
+
+@keyframes dia-entra {
+    from { opacity: 0; transform: translateY(8px) scale(0.94); }
+    to { opacity: 1; transform: none; }
+}
+
+.num {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Fase da lua: o PNG é usado como máscara e pintado na cor do tema */
+.dia::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 9%;
+    width: clamp(12px, 20%, 20px);
+    aspect-ratio: 1;
+    transform: translateX(-50%);
+    background: #8b8478;
+    -webkit-mask: var(--lua) center / contain no-repeat;
+    mask: var(--lua) center / contain no-repeat;
+    pointer-events: none;
+    transition: background 0.2s;
+}
+
+/* dias com eventos: clicáveis */
+.dia.tem-evento {
     cursor: pointer;
-    background: #fff;
-    transition: transform 1s ease-in-out;
+    color: var(--texto);
 }
 
-.dia:hover {
-    background: #f7f7f7;
-    transform: scale(1.05);
+.dia.tem-definidor {
+    border-color: rgba(245, 66, 66, 0.45);
+    background: linear-gradient(160deg, #2c1b1d 0%, #1b1517 100%);
 }
 
-/* Eventos dentro do dia */
+.dia.tem-comemorativo {
+    border-color: rgba(233, 185, 73, 0.35);
+    background: linear-gradient(160deg, #2a241a 0%, #1b1916 100%);
+}
+
+@media (hover: hover) {
+    .dia.tem-evento:hover {
+        transform: translateY(-3px) scale(1.04);
+        border-color: var(--carmesim);
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5), 0 0 12px var(--brilho);
+        z-index: 1;
+    }
+
+    .dia.tem-comemorativo:hover {
+        border-color: var(--ouro);
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5), 0 0 12px rgba(233, 185, 73, 0.45);
+    }
+
+    .dia.tem-evento:hover::after {
+        background: var(--texto);
+    }
+}
+
+/* afunda ao clicar/tocar */
+.dia.tem-evento:active {
+    transform: scale(0.93);
+    transition-duration: 0.08s;
+}
+
+/* onda que sai do ponto clicado */
+.onda {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 138, 138, 0.55), rgba(245, 66, 66, 0) 70%);
+    pointer-events: none;
+    animation: onda 0.6s ease-out forwards;
+}
+
+@keyframes onda {
+    to { transform: scale(18); opacity: 0; }
+}
+
+/* dia destacado ao navegar pela linha do tempo / busca */
+.dia.selecionado {
+    border-color: var(--carmesim);
+    box-shadow: 0 0 0 2px var(--carmesim), 0 0 18px var(--brilho);
+    animation: dia-entra 0.45s var(--suave) both, destaque 1.6s ease-in-out 0.45s 3;
+}
+
+@keyframes destaque {
+    50% { box-shadow: 0 0 0 2px var(--carmesim-claro), 0 0 26px 4px var(--brilho); }
+}
+
+/* ======== MARCADORES DE EVENTO (formas em CSS) ======== */
+.marcadores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 5px;
+    justify-content: center;
+}
+
 .evento {
-    display: block;
+    display: inline-block;
+    flex: none;
+    width: 9px;
+    height: 9px;
+}
+
+/* losango carmesim */
+.evento.definidor {
+    background: var(--carmesim);
+    transform: rotate(45deg) scale(0.9);
+    border-radius: 2px;
+    box-shadow: 0 0 6px var(--carmesim);
+}
+
+/* estrela dourada */
+.evento.comemorativo {
+    width: 12px;
+    height: 12px;
+    background: var(--ouro);
+    clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    filter: drop-shadow(0 0 3px rgba(233, 185, 73, 0.8));
+}
+
+/* ponto azul */
+.evento.unico {
+    background: var(--azul);
+    border-radius: 50%;
+    box-shadow: 0 0 5px rgba(106, 167, 224, 0.7);
+}
+
+/* ======== MODAL DO DIA ======== */
+#modal {
+    position: fixed;
+    inset: 0;
+    padding: 16px;
+    background: rgba(5, 5, 7, 0.7);
+    backdrop-filter: blur(3px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 2100;
+    animation: fundo-entra 0.25s ease both;
+}
+
+#modal-conteudo {
+    position: relative;
+    display: flex;
+    flex-direction: column;
     width: 100%;
-    height: 18px;
-    border-radius: 12px;
-    font-size: 12px;
-    line-height: 18px;
-    text-align: center;
-    font-weight: bold;
+    max-width: 480px;
+    max-height: 80vh;
+    overflow: hidden;
+    color: var(--texto);
+    background: linear-gradient(180deg, #1f1f23, var(--painel-solido) 120px);
+    border: 1px solid var(--borda);
+    border-top: 2px solid var(--carmesim);
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), 0 0 30px rgba(245, 66, 66, 0.12);
+    transition: transform 0.3s var(--suave);
+    animation: modal-entra 0.38s var(--mola) both;
 }
 
-/* Botão */
-#toggle-menu {
-    background: #1a1a1a;
-    color: #eee;
-    border: none;
-    padding: 10px 15px;
-    font-size: 16px;
+.modal-topo {
+    position: relative;
+    flex: none;
+    padding: 20px 22px 14px;
+    border-bottom: 1px solid var(--borda);
+}
+
+.puxador {
+    display: none; /* só aparece no celular */
+}
+
+#modal h2 {
+    margin: 0 40px 0 0; /* espaço para o botão de fechar */
+    font-family: var(--fonte-titulo);
+    font-size: clamp(18px, 4.5vw, 22px);
+    font-weight: 700;
+    color: var(--texto);
+    line-height: 1.3;
+}
+
+.selo {
+    display: inline-block;
+    margin: 8px 0 0;
+    padding: 3px 10px;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    vertical-align: middle;
+    border-radius: 999px;
+}
+
+/* selo em linha própria */
+#modal h2 .selo {
+    display: table;
+}
+
+.selo.definidor {
+    color: #fff;
+    background: linear-gradient(90deg, var(--carmesim-escuro), var(--carmesim));
+    box-shadow: 0 0 10px var(--brilho);
+}
+
+.selo.comemorativo {
+    color: #2a1f05;
+    background: linear-gradient(90deg, #c9952c, var(--ouro-claro));
+}
+
+#fechar {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
     cursor: pointer;
-    border-radius: 6px;
-    margin-bottom: 10px;
+    color: var(--texto-suave);
+    background: var(--painel-claro);
+    font-size: 16px;
+    transition: background 0.2s, color 0.2s, transform 0.3s var(--mola);
 }
 
+#fechar:hover {
+    color: #fff;
+    background: var(--carmesim);
+    transform: rotate(90deg);
+}
+
+#modal-eventos {
+    flex: 1;
+    min-height: 0;
+    list-style: none;
+    margin: 0;
+    padding: 12px 22px 22px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #444 transparent;
+}
+
+#modal-eventos .item {
+    position: relative;
+    margin: 6px 0;
+    padding: 10px 12px 10px 30px;
+    font-size: 15px;
+    line-height: 1.45;
+    color: #d9d3c7;
+    background: rgba(255, 255, 255, 0.025);
+    border-radius: 8px;
+    /* cada item entra um pouco depois do anterior */
+    animation: item-entra 0.4s var(--suave) both;
+    animation-delay: calc(0.12s + var(--i, 0) * 45ms);
+}
+
+/* forma do tipo à esquerda, igual aos marcadores do calendário */
+#modal-eventos .item::before {
+    content: "";
+    position: absolute;
+    left: 11px;
+    top: 16px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--azul);
+    box-shadow: 0 0 5px rgba(106, 167, 224, 0.7);
+}
+
+#modal-eventos .item.definidor {
+    color: #fff;
+    font-weight: 600;
+    background: linear-gradient(90deg, rgba(245, 66, 66, 0.16), rgba(245, 66, 66, 0.03));
+    box-shadow: inset 2px 0 0 var(--carmesim);
+}
+
+#modal-eventos .item.definidor::before {
+    border-radius: 1px;
+    background: var(--carmesim);
+    box-shadow: 0 0 6px var(--carmesim);
+    transform: rotate(45deg);
+}
+
+#modal-eventos .item.comemorativo {
+    color: var(--ouro-claro);
+    font-weight: 600;
+    background: linear-gradient(90deg, rgba(233, 185, 73, 0.13), rgba(233, 185, 73, 0.02));
+    box-shadow: inset 2px 0 0 var(--ouro);
+}
+
+#modal-eventos .item.comemorativo::before {
+    left: 9px;
+    top: 14px;
+    width: 12px;
+    height: 12px;
+    border-radius: 0;
+    background: var(--ouro);
+    box-shadow: none;
+    clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+
+#modal-eventos .separador {
+    height: 1px;
+    margin: 12px 4px;
+    background: linear-gradient(90deg, transparent, var(--borda-clara), transparent);
+}
+
+@keyframes fundo-entra {
+    from { opacity: 0; }
+}
+
+@keyframes modal-entra {
+    from { opacity: 0; transform: translateY(24px) scale(0.95); }
+}
+
+@keyframes item-entra {
+    from { opacity: 0; transform: translateX(-10px); }
+}
+
+/* fechando (classe colocada pelo JS antes de esconder) */
+#modal.fechando {
+    animation: fundo-sai 0.26s ease forwards;
+}
+
+#modal.fechando #modal-conteudo {
+    animation: modal-sai 0.26s ease-in forwards;
+}
+
+@keyframes fundo-sai {
+    to { opacity: 0; }
+}
+
+@keyframes modal-sai {
+    to { opacity: 0; transform: translateY(16px) scale(0.96); }
+}
+
+/* ======== MENU LATERAL ======== */
 /* Fundo escuro transparente */
 .menu-modal {
-    display: none;
-    /* oculto por padrão */
+    display: none; /* oculto por padrão */
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.35);
+    inset: 0;
+    background: rgba(5, 5, 7, 0.55);
+    backdrop-filter: blur(2px);
     z-index: 2000;
     justify-content: flex-start;
     align-items: stretch;
+    animation: fundo-entra 0.25s ease both;
 }
 
 /* Conteúdo lateral */
 .menu-conteudo {
-    background: #1a1a1a;
-    color: #eee;
-    width: 360px;
+    position: relative;
+    background: var(--painel-solido);
+    color: var(--texto);
+    width: 380px;
     max-width: 88%;
     height: 100%;
     padding: 0;
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    box-sizing: border-box;
-    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.4);
+    border-right: 1px solid rgba(245, 66, 66, 0.3);
+    box-shadow: 4px 0 30px rgba(0, 0, 0, 0.6);
+    animation: menu-entra 0.4s var(--suave) both;
 }
 
-/* Estilo da lista */
+.menu-modal.fechando {
+    animation: fundo-sai 0.26s ease forwards;
+}
+
+.menu-modal.fechando .menu-conteudo {
+    animation: menu-sai 0.26s ease-in forwards;
+}
+
+@keyframes menu-entra {
+    from { transform: translateX(-100%); }
+}
+
+@keyframes menu-sai {
+    to { transform: translateX(-100%); }
+}
+
 .menu-conteudo h2 {
     margin-top: 0;
-    color: #f54242;
+    font-family: var(--fonte-titulo);
+    color: var(--carmesim);
+    letter-spacing: 1px;
 }
 
 .menu-conteudo ul {
@@ -183,204 +826,276 @@ h1 {
     margin: 0;
 }
 
-.menu-conteudo li {
-    margin: 6px 0;
+/* botão de fechar do menu (importante no celular) */
+.tl-fechar {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    background: var(--painel-claro);
+    color: var(--texto-suave);
+    font-size: 16px;
     cursor: pointer;
-    padding: 6px;
-    border-radius: 5px;
-    background: #222;
-    transition: background 0.2s;
+    z-index: 1;
+    transition: background 0.2s, color 0.2s, transform 0.3s var(--mola);
 }
 
-.menu-conteudo li:hover {
-    background: #333;
+.tl-fechar:hover {
+    background: var(--carmesim);
+    color: #fff;
+    transform: rotate(90deg);
 }
 
-.dia {
-    border: 1px solid #ddd;
-    padding: 5px;
-    text-align: right;
-    font-size: 14px;
-    position: relative;
-    cursor: pointer;
-    background-color: #fff;
-    /* cor base */
-    background-repeat: no-repeat;
-    background-position: center 70%;
-    /* posição central baixa */
-    transition: background-color 0.2s;
-}
-
-/* ======== MODAL ======== */
-#modal {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.6);
-    display: none;
-    justify-content: center;
-    align-items: center;
-    z-index: 1000;
-}
-
-#modal-conteudo {
-    background: #fff;
-    padding: 20px;
-    border-radius: 10px;
-    width: 400px;
-    max-height: 70vh;
-    overflow-y: auto;
-    box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
-}
-
-#modal h2 {
-    margin-top: 0;
-    color: #3a8dde;
-}
+/* ======== LEGENDA ======== */
 #legenda {
-  position: fixed;
-  top: 15px;
-  right: 15px;
-  background: #fff;
-  padding: 10px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  width: 20px;          /* ícone compacto */
-  max-height: 20px;     /* fechado por padrão */
-  overflow: hidden;
-  cursor: pointer;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-  transition: all 0.3s ease;
-  z-index: 1500;
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    padding: 10px;
+    width: 42px; /* ícone compacto */
+    max-height: 42px; /* fechado por padrão */
+    overflow: hidden;
+    cursor: pointer;
+    color: var(--texto);
+    background: var(--painel);
+    border: 1px solid var(--borda-clara);
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(6px);
+    transition: width 0.35s var(--suave), max-height 0.35s var(--suave), border-color 0.2s;
+    z-index: 1500;
 }
 
-#legenda:hover {
-  width: 260px;         /* expande na horizontal */
-  max-height: 300px;    /* expande na vertical */
+/* abre ao passar o mouse (computador) ou ao tocar (celular, via classe) */
+#legenda.aberta {
+    width: 272px;
+    max-width: calc(100vw - 30px);
+    max-height: 300px;
+    border-color: rgba(245, 66, 66, 0.45);
+}
+
+@media (hover: hover) {
+    #legenda:hover {
+        width: 272px;
+        max-width: calc(100vw - 30px);
+        max-height: 300px;
+        border-color: rgba(245, 66, 66, 0.45);
+    }
 }
 
 .icone-info {
-  width: 15px;
-  height: 15px;
-  display: block;
-  margin: auto;
+    width: 20px;
+    height: 20px;
+    display: block;
+    color: var(--ouro);
 }
 
 #legenda ul {
-  list-style: none;
-  padding: 10px 0 0;
-  margin: 0;
+    list-style: none;
+    padding: 10px 2px 2px;
+    margin: 0;
 }
 
 #legenda li {
-  margin: 6px 0;
-  font-size: 13px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
+    margin: 8px 0;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+    color: var(--texto-suave);
 }
 
-.marcador {
-  display: inline-block;
-  width: 20px;
-  text-align: center;
-  font-size: 14px;
-  font-weight: bold;
-}
-.marcador.estrela { color: gold; }
-.marcador.definidor { color: crimson; }
-.marcador.unico { color: black; }
-.marcador.lua { color: #3a8dde; }
-
-.marcador {
-  display: inline-block;
-  width: 20px;
-  height: 20px;
-  text-align: center;
-  font-size: 14px;
-  font-weight: bold;
+#legenda .evento {
+    margin: 0 4px;
 }
 
-.marcador.estrela {
-  color: gold;
+.lua-legenda {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    background: var(--texto);
+    -webkit-mask: url("../assets/crescente.png") center / contain no-repeat;
+    mask: url("../assets/crescente.png") center / contain no-repeat;
 }
 
-.marcador.definidor {
-  color: crimson;
+/* ======== TABLET ======== */
+@media (max-width: 900px) {
+    body {
+        padding: 18px 12px 32px;
+    }
+
+    #calendario {
+        gap: 4px;
+    }
+
+    .calendario-wrap {
+        padding: 8px;
+    }
+
+    .dia {
+        padding: 4px 5px;
+        border-radius: 6px;
+    }
+
+    .evento {
+        width: 7px;
+        height: 7px;
+    }
+
+    .evento.comemorativo {
+        width: 10px;
+        height: 10px;
+    }
+
+    .marcadores {
+        gap: 3px;
+    }
 }
 
-.marcador.unico {
-  color: black;
+/* ======== CELULAR ======== */
+@media (max-width: 640px) {
+    body {
+        padding: 14px 10px 28px;
+        background-attachment: scroll; /* "fixed" trava em alguns celulares */
+    }
+
+    .marca {
+        margin: 2px 54px 16px 0;
+        align-self: flex-start;
+        gap: 10px;
+    }
+
+    #legenda {
+        top: 12px;
+        right: 10px;
+    }
+
+    #toggle-menu {
+        width: 100%;
+        justify-content: center;
+    }
+
+    #navegacao {
+        width: 100%;
+        gap: 8px 10px;
+        padding: 10px 12px;
+    }
+
+    /* inputs com 16px evitam o zoom automático no iPhone */
+    #navegacao select,
+    #navegacao input {
+        font-size: 16px;
+    }
+
+    #titulo {
+        flex-basis: 100%;
+        margin: 2px 0 0;
+        padding: 8px 0 0;
+        border-left: none;
+        border-top: 1px solid var(--borda-clara);
+        text-align: center;
+        font-size: 17px;
+    }
+
+    /* 5 colunas: quadrados grandes o bastante para tocar */
+    #calendario {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 5px;
+    }
+
+    .dia {
+        font-size: 13px;
+    }
+
+    .evento {
+        width: 8px;
+        height: 8px;
+    }
+
+    .evento.comemorativo {
+        width: 11px;
+        height: 11px;
+    }
+
+    /* modal vira um painel que sobe de baixo */
+    #modal {
+        padding: 0;
+        align-items: flex-end;
+    }
+
+    #modal-conteudo {
+        max-width: none;
+        max-height: 85vh;
+        border-radius: 20px 20px 0 0;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+        animation: painel-sobe 0.42s var(--suave) both;
+    }
+
+    #modal.fechando #modal-conteudo {
+        animation: painel-desce 0.26s ease-in forwards;
+    }
+
+    /* enquanto o dedo arrasta, o painel segue sem atraso */
+    #modal-conteudo.arrastando {
+        transition: none;
+    }
+
+    .modal-topo {
+        padding: 8px 18px 14px;
+        touch-action: none; /* permite arrastar o painel pelo topo */
+        cursor: grab;
+    }
+
+    .puxador {
+        display: block;
+        width: 44px;
+        height: 5px;
+        margin: 0 auto 12px;
+        border-radius: 999px;
+        background: var(--borda-clara);
+    }
+
+    #fechar {
+        top: 18px;
+    }
+
+    #modal-eventos {
+        padding: 10px 16px calc(24px + env(safe-area-inset-bottom));
+    }
+
+    @keyframes painel-sobe {
+        from { transform: translateY(100%); }
+    }
+
+    @keyframes painel-desce {
+        from { transform: translateY(var(--saida, 0)); }
+        to { transform: translateY(100%); }
+    }
+
+    /* menu ocupa a tela toda */
+    .menu-conteudo {
+        width: 100%;
+        max-width: 100%;
+        border-right: none;
+    }
 }
 
-.marcador.lua {
-  font-size: 16px;
-  color: #3a8dde;
-}
-
-
-#modal-eventos {
-    list-style: disc;
-    padding-left: 20px;
-}
-
-#fechar {
-    cursor: pointer;
-    float: right;
-    color: crimson;
-    font-size: 20px;
-    font-weight: bold;
-}
-
-#fechar:hover {
-    color: #ff5555;
-}
-
-#busca-container {
-  margin: 20px 0;
-  width: 100%;
-  position: relative; /* mantém a lista colada ao input */
-}
-
-#busca {
-  width: 100%;
-  padding: 10px;
-  font-size: 16px;
-  border: 1px solid #ccc;
-  border-radius: 25px; /* deixa arredondada */
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-  outline: none;
-}
-
-#busca:focus {
-  border-color: #3a8dde;
-  box-shadow: 0 0 6px rgba(58, 141, 222, 0.5);
-}
-
-#resultados-busca {
-  margin-top: 8px;
-  list-style: none;
-  padding: 0;
-  background: #fff;
-  border-radius: 8px;
-  max-height: 250px;      /* limite de altura */
-  overflow-y: auto;       /* scroll vertical se passar do limite */
-  position: absolute;     /* flutua abaixo do input */
-  width: 100%;            /* acompanha a largura da barra */
-  z-index: 2000;          /* fica acima do calendário */
-  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-}
-
-#resultados-busca li {
-  padding: 10px 12px;
-  cursor: pointer;
-  font-size: 14px;
-}
-
-#resultados-busca li:hover {
-  background: #f0f0f0;
+/* ======== MENOS MOVIMENTO ======== */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        animation-delay: 0s !important;
+        transition-duration: 0.01ms !important;
+    }
 }
 
 /* ======== MENU: LINHA DO TEMPO DOS EVENTOS DEFINIDORES ======== */
@@ -392,7 +1107,7 @@ h1 {
 }
 
 .tl-cabecalho h2 {
-    margin: 0 0 6px;
+    margin: 0 44px 6px 0; /* espaço para o botão ✖ */
     font-size: 18px;
 }
 
@@ -537,16 +1252,289 @@ h1 {
 
 .ativo .tl-texto { color: #fff; }
 
-/* dia destacado no calendário ao navegar pela linha do tempo */
-.dia.selecionado {
-    outline: 3px solid #f54242;
-    outline-offset: -3px;
-    box-shadow: 0 0 12px rgba(245, 66, 66, 0.7);
-}
 
 @media (prefers-reduced-motion: reduce) {
     .ativo .tl-ponto,
     #tl-ano.sobe,
     #tl-ano.desce { animation: none; }
     .tl-ponto, .menu-conteudo .tl-trilho li { transition: none; }
+}
+
+/* ======== TELA DE ABERTURA: NUVENS SE ABRINDO ======== */
+/* Enquanto carrega: sem rolagem e com as animações do site pausadas,
+   para elas acontecerem quando as nuvens se abrirem. */
+body.carregando {
+    overflow: hidden;
+}
+
+body.carregando .marca,
+body.carregando .marca *,
+body.carregando #container,
+body.carregando #container * {
+    animation-play-state: paused;
+}
+
+#abertura {
+    --nuvem-1: #1d1a22; /* fundo (mais escura) */
+    --nuvem-2: #2b2731;
+    --nuvem-3: #3b3542; /* frente (mais clara) */
+    --abrir: cubic-bezier(0.7, 0, 0.25, 1);
+    position: fixed;
+    inset: 0;
+    z-index: 5000;
+    overflow: hidden;
+    cursor: pointer;
+    /* segurança: se o JS falhar, some sozinha depois de 9s */
+    animation: abertura-seguranca 0.6s 9s forwards;
+}
+
+@keyframes abertura-seguranca {
+    to { opacity: 0; visibility: hidden; }
+}
+
+/* céu noturno (camada própria para poder sumir só com opacidade) */
+.abertura-ceu {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 45%, #3b1519 0%, #1a1114 35%, #0c0c0f 75%);
+    transition: opacity 1.2s ease 0.35s;
+}
+
+/* brilho da lua atrás das nuvens */
+.abertura-luz {
+    position: absolute;
+    left: 50%;
+    top: 45%;
+    width: 70vmin;
+    height: 70vmin;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(255, 190, 160, 0.28) 0%, rgba(245, 66, 66, 0.18) 30%, transparent 65%);
+    animation: luz-respira 3s ease-in-out infinite;
+}
+
+@keyframes luz-respira {
+    50% { transform: translate(-50%, -50%) scale(1.08); opacity: 0.8; }
+}
+
+/* Cada metade cobre um pouco mais que meia tela.
+   .nuvem NÃO cria contexto de empilhamento (sem transform/z-index), assim as
+   camadas das duas metades se intercalam por profundidade: fundo < meio < frente. */
+.nuvem {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 66vw;
+    pointer-events: none;
+}
+
+.nuvem-esq {
+    left: 0;
+}
+
+.nuvem-dir {
+    right: 0;
+}
+
+.camada {
+    position: absolute;
+    left: -8%; /* sobra fora da tela: o filtro de ruído "puxa" as bordas */
+    top: -10%;
+    width: 108%;
+    height: 125%;
+    filter: url(#filtro-nuvem);
+    will-change: transform;
+    transition: transform 1.7s var(--abrir);
+}
+
+.camada.fundo { z-index: 1; }
+.camada.meio { z-index: 2; }
+.camada.frente { z-index: 3; }
+
+/* metade direita: espelhada e deslocada para não ficar simétrica demais */
+.nuvem-dir .camada {
+    left: 0; /* a sobra fica para fora da tela, à direita */
+    top: -22%;
+    transform: scaleX(-1);
+}
+
+/* Nuvens = elipses suaves enfileiradas na borda interna + preenchimento.
+   Toda elipse termina antes da borda da camada (senão aparece um corte reto). */
+.camada.fundo {
+    background:
+        radial-gradient(24% 17% at 80% 8%, var(--nuvem-1) 58%, transparent 72%),
+        radial-gradient(26% 19% at 78% 30%, var(--nuvem-1) 58%, transparent 72%),
+        radial-gradient(22% 16% at 82% 52%, var(--nuvem-1) 58%, transparent 72%),
+        radial-gradient(26% 19% at 78% 74%, var(--nuvem-1) 58%, transparent 72%),
+        radial-gradient(22% 16% at 81% 95%, var(--nuvem-1) 58%, transparent 72%),
+        linear-gradient(to right, var(--nuvem-1) 0 72%, transparent 86%);
+    animation: deriva 7s ease-in-out infinite alternate;
+}
+
+.camada.meio {
+    background:
+        /* reflexo avermelhado da lua */
+        radial-gradient(14% 8% at 66% 18%, rgba(255, 120, 110, 0.12), transparent 70%),
+        radial-gradient(14% 8% at 67% 56%, rgba(255, 120, 110, 0.08), transparent 70%),
+        radial-gradient(20% 14% at 68% 2%, var(--nuvem-2) 58%, transparent 72%),
+        radial-gradient(22% 15% at 70% 22%, var(--nuvem-2) 58%, transparent 72%),
+        radial-gradient(18% 13% at 66% 40%, var(--nuvem-2) 58%, transparent 72%),
+        radial-gradient(23% 16% at 70% 60%, var(--nuvem-2) 58%, transparent 72%),
+        radial-gradient(19% 13% at 65% 79%, var(--nuvem-2) 58%, transparent 72%),
+        radial-gradient(22% 15% at 69% 97%, var(--nuvem-2) 58%, transparent 72%),
+        linear-gradient(to right, var(--nuvem-2) 0 58%, transparent 72%);
+    animation: deriva 6s -2s ease-in-out infinite alternate;
+}
+
+.camada.frente {
+    background:
+        /* topo das nuvens iluminado pela lua */
+        radial-gradient(12% 6% at 55% 8%, rgba(255, 225, 215, 0.16), transparent 70%),
+        radial-gradient(14% 7% at 58% 27%, rgba(255, 225, 215, 0.13), transparent 70%),
+        radial-gradient(12% 6% at 57% 64%, rgba(255, 225, 215, 0.11), transparent 70%),
+        radial-gradient(17% 12% at 56% 12%, var(--nuvem-3) 58%, transparent 72%),
+        radial-gradient(20% 14% at 59% 32%, var(--nuvem-3) 58%, transparent 72%),
+        radial-gradient(16% 11% at 54% 50%, var(--nuvem-3) 58%, transparent 72%),
+        radial-gradient(19% 13% at 58% 69%, var(--nuvem-3) 58%, transparent 72%),
+        radial-gradient(17% 12% at 55% 89%, var(--nuvem-3) 58%, transparent 72%),
+        linear-gradient(to right, var(--nuvem-3) 0 44%, transparent 58%);
+    animation: deriva 5s -1s ease-in-out infinite alternate;
+}
+
+/* nuvens "respiram" de leve enquanto carrega */
+@keyframes deriva {
+    from { translate: 0 0; }
+    to { translate: 2.5% -1.5%; }
+}
+
+/* centro: emblema + nome + indicador de carregamento */
+.abertura-centro {
+    position: absolute;
+    left: 50%;
+    top: 45%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    text-align: center;
+    transition: opacity 0.5s ease, transform 0.8s var(--abrir), filter 0.6s ease;
+    z-index: 4;
+    animation: centro-entra 0.9s var(--suave) both;
+}
+
+@keyframes centro-entra {
+    from { opacity: 0; transform: translate(-50%, -40%) scale(0.92); }
+}
+
+.abertura-centro .emblema {
+    width: clamp(70px, 18vmin, 110px);
+    filter: drop-shadow(0 0 18px rgba(233, 185, 73, 0.45));
+}
+
+.abertura-nome {
+    font-family: var(--fonte-titulo);
+    font-size: clamp(34px, 9vmin, 64px);
+    font-weight: 700;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    background: linear-gradient(180deg, #fff 0%, #f1dcc0 55%, #c79a5a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.9));
+}
+
+.abertura-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--texto-suave);
+}
+
+.pontos {
+    display: inline-flex;
+    gap: 5px;
+}
+
+.pontos i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--carmesim);
+    box-shadow: 0 0 6px var(--carmesim);
+    animation: acender 1s ease-in-out infinite;
+}
+
+.pontos i:nth-child(2) { animation-delay: 0.15s; }
+.pontos i:nth-child(3) { animation-delay: 0.3s; }
+
+/* ---- abrindo (classe colocada pelo JS quando tudo carregou) ---- */
+#abertura.abrindo {
+    pointer-events: none;
+}
+
+#abertura.abrindo .abertura-ceu {
+    opacity: 0;
+}
+
+#abertura.abrindo .abertura-luz {
+    animation: luz-explode 1.4s ease-out forwards;
+}
+
+@keyframes luz-explode {
+    0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    40% { opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(3.2); opacity: 0; }
+}
+
+#abertura.abrindo .abertura-centro {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.25);
+    filter: blur(6px);
+}
+
+/* cada camada sai num ritmo: a da frente primeiro (efeito de profundidade) */
+#abertura.abrindo .camada {
+    animation-play-state: paused;
+}
+
+#abertura.abrindo .camada.frente {
+    transform: translateX(-105%) scale(1.15);
+    transition-duration: 1.35s;
+}
+
+#abertura.abrindo .camada.meio {
+    transform: translateX(-105%) scale(1.1);
+    transition-duration: 1.6s;
+    transition-delay: 0.08s;
+}
+
+#abertura.abrindo .camada.fundo {
+    transform: translateX(-105%) scale(1.05);
+    transition-duration: 1.85s;
+    transition-delay: 0.15s;
+}
+
+/* metade direita sai para a direita (continua espelhada) */
+#abertura.abrindo .nuvem-dir .camada.frente { transform: translateX(105%) scale(-1.15, 1.15); }
+#abertura.abrindo .nuvem-dir .camada.meio { transform: translateX(105%) scale(-1.1, 1.1); }
+#abertura.abrindo .nuvem-dir .camada.fundo { transform: translateX(105%) scale(-1.05, 1.05); }
+
+/* quem pede menos movimento: só um esmaecer rápido */
+@media (prefers-reduced-motion: reduce) {
+    #abertura.abrindo {
+        animation: none;
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+
+    .camada,
+    .abertura-luz,
+    .pontos i {
+        animation: none;
+    }
 }

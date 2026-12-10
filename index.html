@@ -4,7 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#121214">
     <title>Calendário de Aedrim</title>
+    <!-- Fonte dos títulos (se estiver offline, cai para uma serifa do sistema) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
     <!-- ⚡ Ordem importa: config → eventos-fixos → campanha → eventos → app -->
     <script src="data/config.js" defer></script>
@@ -14,26 +19,117 @@
     <script src="js/app.js" defer></script>
 </head>
 
-<body style="background-image: url(assets/AedrimMap.jpg); background-size: cover;">
-    <h1>📜 Calendário de Aedrim</h1>
+<body class="carregando">
+    <!-- Tela de abertura: nuvens que se abrem quando o site termina de carregar.
+         Clique para pular. O JS remove este bloco depois da animação. -->
+    <div id="abertura" aria-hidden="true">
+        <!-- Filtro que deforma as bordas com ruído: transforma "bolhas" em nuvens -->
+        <svg width="0" height="0" style="position:absolute">
+            <filter id="filtro-nuvem" x="-20%" y="-20%" width="140%" height="140%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="4" seed="7" result="ruido"/>
+                <feDisplacementMap in="SourceGraphic" in2="ruido" scale="140" xChannelSelector="R" yChannelSelector="G"/>
+                <feGaussianBlur stdDeviation="1.5"/>
+            </filter>
+        </svg>
+
+        <div class="abertura-ceu"></div>
+        <div class="abertura-luz"></div>
+
+        <div class="nuvem nuvem-esq">
+            <div class="camada fundo"></div>
+            <div class="camada meio"></div>
+            <div class="camada frente"></div>
+        </div>
+        <div class="nuvem nuvem-dir">
+            <div class="camada fundo"></div>
+            <div class="camada meio"></div>
+            <div class="camada frente"></div>
+        </div>
+
+        <div class="abertura-centro">
+            <svg class="emblema" viewBox="0 0 48 48">
+                <circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55"/>
+                <circle cx="24" cy="24" r="16.5" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="1.5 3" opacity=".7"/>
+                <path d="M24 0.5v6M24 41.5v6M0.5 24h6M41.5 24h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path class="emblema-lua" d="M27 14 A10 10 0 1 0 27 34 A12 12 0 0 1 27 14 Z"/>
+                <path class="emblema-estrela" d="M30.5 17.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/>
+            </svg>
+            <div class="abertura-nome">Aedrim</div>
+            <div class="abertura-status">
+                <span class="pontos"><i></i><i></i><i></i></span>
+                Abrindo os céus
+            </div>
+        </div>
+    </div>
+
+    <!-- Título com emblema (lua crescente + estrela + marcas das 4 estações) -->
+    <h1 class="marca">
+        <svg class="emblema" viewBox="0 0 48 48" aria-hidden="true">
+            <circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55"/>
+            <circle cx="24" cy="24" r="16.5" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="1.5 3" opacity=".7"/>
+            <path d="M24 0.5v6M24 41.5v6M0.5 24h6M41.5 24h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path class="emblema-lua" d="M27 14 A10 10 0 1 0 27 34 A12 12 0 0 1 27 14 Z"/>
+            <path class="emblema-estrela" d="M30.5 17.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/>
+        </svg>
+        <span class="marca-texto">
+            <small>Calendário de</small>
+            Aedrim
+        </span>
+    </h1>
+
     <div id="container">
-        <!-- Botão abre o menu -->
-        <button id="toggle-menu">☰ Eventos Definidores</button>
+        <!-- Botão abre a linha do tempo -->
+        <button id="toggle-menu" type="button">
+            <svg class="icone-tl" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 3v18" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+                <circle cx="6" cy="6" r="2.6"/>
+                <circle cx="6" cy="12" r="2.6"/>
+                <circle cx="6" cy="18" r="2.6"/>
+                <path d="M11 6h9M11 12h7M11 18h9" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+            </svg>
+            <span>Linha do Tempo</span>
+        </button>
 
         <!-- Modal lateral -->
         <div id="menu-definidores" class="menu-modal">
             <div class="menu-conteudo">
-                <h2>Eventos Definidores</h2>
-                <ul id="definidores"></ul>
+                <button type="button" id="tl-fechar" class="tl-fechar" aria-label="Fechar">✕</button>
+                <!-- Cabeçalho fixo: ano/estação do evento em foco -->
+                <div class="tl-cabecalho">
+                    <h2>Eventos Definidores</h2>
+                    <div id="tl-indicador">
+                        <span id="tl-ano"></span>
+                        <span id="tl-estacao"></span>
+                    </div>
+                    <p class="tl-dica">Role para avançar no tempo · clique para abrir o evento</p>
+                </div>
+
+                <!-- Área com scroll -->
+                <div id="tl-scroll" class="tl-scroll">
+                    <div id="tl-espaco-topo" class="tl-espaco"></div>
+                    <div id="tl-trilho" class="tl-trilho">
+                        <div id="tl-linha" class="tl-linha">
+                            <div id="tl-progresso" class="tl-progresso"></div>
+                        </div>
+                        <ul id="definidores"></ul>
+                    </div>
+                    <div id="tl-espaco-base" class="tl-espaco"></div>
+                </div>
             </div>
         </div>
+
+        <!-- Legenda (abre com o mouse ou com toque) -->
         <div id="legenda">
-          <img src="https://cdn-icons-png.flaticon.com/512/58/58497.png" alt="info" class="icone-info">
+          <svg class="icone-info" viewBox="0 0 24 24" aria-label="Legenda">
+            <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M12 11v6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="12" cy="7.3" r="1.4" fill="currentColor"/>
+          </svg>
           <ul>
-            <li><span class="marcador estrela">★</span> Evento Comemorativo (anual)</li>
-            <li><span class="marcador definidor">◆</span> Evento Definidor (histórico)</li>
-            <li><span class="marcador unico">●</span> Evento Único (ano específico)</li>
-            <li><span class="marcador lua">🌙</span> Fase da Lua (7 dias cada)</li>
+            <li><span class="evento definidor"></span> Evento Definidor (histórico)</li>
+            <li><span class="evento comemorativo"></span> Evento Comemorativo (anual)</li>
+            <li><span class="evento unico"></span> Evento Único (ano específico)</li>
+            <li><span class="lua-legenda"></span> Fase da Lua (7 dias cada)</li>
           </ul>
         </div>
 
@@ -42,7 +138,7 @@
         <main>
             <!-- Navegação -->
             <div id="navegacao">
-                <label for="estacao">Estação:</label>
+                <label for="estacao">Estação</label>
                 <select id="estacao" onchange="mudarEstacao()">
                     <option>Primavera</option>
                     <option>Verão</option>
@@ -50,19 +146,23 @@
                     <option>Inverno</option>
                 </select>
 
-                <label for="ano">Ano:</label>
+                <label for="ano">Ano</label>
                 <input type="number" id="ano" min="1" max="4900" value="4900" onchange="mudarAno()">
 
                 <!-- mostra a estação/ano -->
                 <span id="titulo"></span>
             </div>
             <div id="busca-container">
-              <input type="text" id="busca" placeholder="🔍 Buscar eventos..." />
+              <svg class="icone-busca" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <input type="text" id="busca" placeholder="Buscar eventos..." autocomplete="off" />
               <ul id="resultados-busca"></ul>
             </div>
 
             <!-- Calendário -->
-            <div class="overflow_div" style="overflow-x: scroll; max-width: 100vw;">
+            <div class="calendario-wrap">
                 <div id="calendario">
                     <!-- JS vai preencher aqui -->
                 </div>
@@ -70,15 +170,17 @@
         </main>
     </div>
 
-    <!-- Modal -->
+    <!-- Modal do dia (no celular vira painel que sobe de baixo) -->
     <div id="modal">
-        <div id="modal-conteudo">
-            <span id="fechar" onclick="fecharModal()">✖</span>
-            <h2 id="modal-data"></h2>
+        <div id="modal-conteudo" role="dialog" aria-modal="true" aria-labelledby="modal-data">
+            <div class="modal-topo">
+                <div class="puxador" aria-hidden="true"></div>
+                <span id="fechar" onclick="fecharModal()" role="button" aria-label="Fechar">✕</span>
+                <h2 id="modal-data"></h2>
+            </div>
             <ul id="modal-eventos"></ul>
         </div>
     </div>
 </body>
 
 </html>
-
