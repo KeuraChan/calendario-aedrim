@@ -10,6 +10,22 @@ const diasPorEstacao = {
 const estacoes = ["Primavera", "Verão", "Outono", "Inverno"];
 const modalEventos = document.getElementById("modal");
 
+// Índice "estação|dia" -> eventos daquele dia (de todos os anos).
+// Montado uma vez; evita varrer a lista inteira para cada um dos 91 dias.
+const indiceEventos = new Map();
+eventos.forEach((e) => {
+  const chave = `${e.estacao}|${e.dia}`;
+  if (!indiceEventos.has(chave)) indiceEventos.set(chave, []);
+  indiceEventos.get(chave).push(e);
+});
+
+// Eventos visíveis num dia: os do ano exato + feriados já criados naquele ano
+function eventosDoDiaAtual(dia) {
+  return (indiceEventos.get(`${estacaoAtual}|${dia}`) || []).filter(
+    (e) => e.ano === anoAtual || (e.comemorativa && anoAtual >= e.ano)
+  );
+}
+
 // Renderiza o calendário
 function renderCalendario() {
   const cal = document.getElementById("calendario");
@@ -23,6 +39,7 @@ function renderCalendario() {
     titulo.classList.add("trocou");
   }
 
+  const fragmento = document.createDocumentFragment(); // monta fora da página e insere de uma vez
   for (let d = 1; d <= diasPorEstacao[estacaoAtual]; d++) {
     const dia = document.createElement("div");
     dia.classList.add("dia");
@@ -35,12 +52,7 @@ function renderCalendario() {
     dia.appendChild(num);
 
     // Busca eventos do dia
-    const eventosDoDia = eventos.filter(
-      (e) =>
-        e.estacao === estacaoAtual &&
-        e.dia === d &&
-        (e.ano === anoAtual || (e.comemorativa && anoAtual >= e.ano))
-    );
+    const eventosDoDia = eventosDoDiaAtual(d);
 
     if (eventosDoDia.length > 0) {
       dia.classList.add("tem-evento");
@@ -71,8 +83,9 @@ function renderCalendario() {
     // URL absoluta: evita diferenças entre navegadores ao resolver url() dentro de var()
     dia.style.setProperty("--lua", `url("${new URL("assets/" + lua, document.baseURI).href}")`);
 
-    cal.appendChild(dia);
+    fragmento.appendChild(dia);
   }
+  cal.appendChild(fragmento);
 }
 
 function tipoDoEvento(e) {
@@ -238,7 +251,9 @@ function atualizarTimeline(sincronizar) {
 
   // preenchimento contínuo da linha
   const preenchido = Math.min(Math.max(foco, primeiro), ultimo) - primeiro;
-  tl.progresso.style.height = preenchido + "px";
+  // scaleY em vez de height: não recalcula o layout a cada quadro do scroll
+  const total = ultimo - primeiro;
+  tl.progresso.style.transform = `scaleY(${total > 0 ? preenchido / total : 0})`;
 
   // última bolinha que a linha já alcançou
   let ativo = 0;
@@ -308,13 +323,15 @@ function prepararTimeline() {
 
 // Muda o calendário para o ano/estação do evento e destaca o dia
 function destacarEvento(ev, rolar) {
+  // só redesenha o calendário se mudou de estação/ano (senão só troca o destaque)
+  const mudou = ev.ano !== anoAtual || ev.estacao !== estacaoAtual;
   anoAtual = ev.ano;
   estacaoAtual = ev.estacao;
 
   document.getElementById("estacao").value = estacaoAtual;
   document.getElementById("ano").value = anoAtual;
 
-  renderCalendario();
+  if (mudou) renderCalendario();
 
   document.querySelectorAll("#calendario .dia").forEach((d) => {
     if (Number(d.dataset.dia) === ev.dia) {
@@ -356,12 +373,7 @@ function fecharOverlay(el) {
 
 // Abre modal de eventos
 function abrirModal(dia) {
-  const eventosDoDia = eventos.filter(
-    (e) =>
-      e.estacao === estacaoAtual &&
-      e.dia === dia &&
-      (e.ano === anoAtual || (e.comemorativa && anoAtual >= e.ano))
-  );
+  const eventosDoDia = eventosDoDiaAtual(dia);
 
   // título + selo do tipo principal do dia
   const h2 = document.getElementById("modal-data");
@@ -534,28 +546,10 @@ function mudarAno() {
   renderCalendario();
 }
 
-// Navegação por botões (caso queira manter)
-function proximo() {
-  let idx = estacoes.indexOf(estacaoAtual);
-  if (idx === 3) {
-    anoAtual++;
-    estacaoAtual = estacoes[0];
-  } else {
-    estacaoAtual = estacoes[idx + 1];
-  }
-  renderCalendario();
-}
-
-function anterior() {
-  let idx = estacoes.indexOf(estacaoAtual);
-  if (idx === 0) {
-    anoAtual--;
-    estacaoAtual = estacoes[3];
-  } else {
-    estacaoAtual = estacoes[idx - 1];
-  }
-  renderCalendario();
-}
+// Liga os controles do HTML (antes eram onchange/onclick direto no index.html)
+document.getElementById("estacao").addEventListener("change", mudarEstacao);
+document.getElementById("ano").addEventListener("change", mudarAno);
+document.getElementById("fechar").addEventListener("click", fecharModal);
 
 const toggleMenu = document.getElementById("toggle-menu");
 const menuModal = document.getElementById("menu-definidores");
@@ -592,7 +586,7 @@ modalEventos.addEventListener("click", (e) => {
   }
 });
 
-// Opcional: fechar com ESC
+// Fechar com ESC
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") fecharModal();
 });

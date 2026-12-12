@@ -1,0 +1,24 @@
+name: Validar eventos
+
+# Confere os arquivos de data/ (estação, dia, ano, vírgulas...) a cada mudança.
+# Se algo estiver errado, o check fica vermelho e o log diz qual evento corrigir.
+on:
+  push:
+    branches: ["desenvolvimento", "main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Validar eventos
+        run: node scripts/validar-eventos.js

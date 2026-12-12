@@ -60,7 +60,7 @@ body::before {
     pointer-events: none;
     background-image:
         radial-gradient(ellipse at center, rgba(18, 18, 20, 0.35) 0%, rgba(18, 18, 20, 0.85) 70%, rgba(40, 8, 8, 0.95) 100%),
-        url("../assets/AedrimMap.jpg");
+        url("../assets/AedrimMap.webp");
     background-size: cover;
     background-position: center;
 }
@@ -1052,6 +1052,20 @@ main {
 
 /* ======== CELULAR ======== */
 @media (max-width: 640px) {
+    /* O desfoque do fundo (backdrop-filter) em áreas grandes é o efeito mais
+       pesado para celulares: refeito a cada quadro de rolagem e de animação.
+       Aqui ele sai e o fundo fica um pouco mais escuro para compensar. */
+    .calendario-wrap,
+    #modal,
+    .menu-modal {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
+    .calendario-wrap { background: rgba(22, 22, 26, 0.94); }
+    #modal { background: rgba(5, 5, 7, 0.8); }
+    .menu-modal { background: rgba(5, 5, 7, 0.7); }
+
     body {
         padding: 14px 10px 28px;
     }
@@ -1276,7 +1290,9 @@ main {
     top: 0;
     left: 0;
     width: 100%;
-    height: 0;
+    height: 100%;
+    transform: scaleY(0); /* o JS ajusta a escala conforme o scroll */
+    transform-origin: top;
     border-radius: 2px;
     background: linear-gradient(#ff8a8a, #f54242);
     box-shadow: 0 0 8px rgba(245, 66, 66, 0.8);
@@ -1326,12 +1342,27 @@ main {
 
 .ativo .tl-ponto {
     transform: scale(1.4);
+}
+
+/* Pulso da bolinha ativa: um brilho pronto que só muda de opacidade.
+   (Animar o box-shadow direto obriga o navegador a repintar a cada quadro.) */
+.tl-ponto::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    box-shadow: 0 0 16px 6px rgba(245, 66, 66, 0.9);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.ativo .tl-ponto::after {
     animation: tl-pulso 1.6s ease-in-out infinite;
 }
 
 @keyframes tl-pulso {
-    0%, 100% { box-shadow: 0 0 8px 2px rgba(245, 66, 66, 0.6); }
-    50% { box-shadow: 0 0 16px 6px rgba(245, 66, 66, 0.9); }
+    0%, 100% { opacity: 0; }
+    50% { opacity: 1; }
 }
 
 .tl-data {
@@ -1440,9 +1471,17 @@ body.carregando #container * {
     top: -10%;
     width: 108%;
     height: 125%;
-    filter: url(#filtro-nuvem);
     will-change: transform;
     transition: transform 1.7s var(--abrir);
+}
+
+/* O filtro de ruído (caro) fica num filho que nunca se move. Assim o navegador
+   calcula o filtro uma vez e só desliza a camada pronta (na placa de vídeo),
+   em vez de recalcular o ruído a cada quadro da animação. */
+.camada .forma {
+    position: absolute;
+    inset: 0;
+    filter: url(#filtro-nuvem);
 }
 
 .camada.fundo { z-index: 1; }
@@ -1459,6 +1498,10 @@ body.carregando #container * {
 /* Nuvens = elipses suaves enfileiradas na borda interna + preenchimento.
    Toda elipse termina antes da borda da camada (senão aparece um corte reto). */
 .camada.fundo {
+    animation: deriva 7s ease-in-out infinite alternate;
+}
+
+.camada.fundo .forma {
     background:
         radial-gradient(24% 17% at 80% 8%, var(--nuvem-1) 58%, transparent 72%),
         radial-gradient(26% 19% at 78% 30%, var(--nuvem-1) 58%, transparent 72%),
@@ -1466,10 +1509,13 @@ body.carregando #container * {
         radial-gradient(26% 19% at 78% 74%, var(--nuvem-1) 58%, transparent 72%),
         radial-gradient(22% 16% at 81% 95%, var(--nuvem-1) 58%, transparent 72%),
         linear-gradient(to right, var(--nuvem-1) 0 72%, transparent 86%);
-    animation: deriva 7s ease-in-out infinite alternate;
 }
 
 .camada.meio {
+    animation: deriva 6s -2s ease-in-out infinite alternate;
+}
+
+.camada.meio .forma {
     background:
         /* reflexo avermelhado da lua */
         radial-gradient(14% 8% at 66% 18%, rgba(255, 120, 110, 0.12), transparent 70%),
@@ -1481,10 +1527,13 @@ body.carregando #container * {
         radial-gradient(19% 13% at 65% 79%, var(--nuvem-2) 58%, transparent 72%),
         radial-gradient(22% 15% at 69% 97%, var(--nuvem-2) 58%, transparent 72%),
         linear-gradient(to right, var(--nuvem-2) 0 58%, transparent 72%);
-    animation: deriva 6s -2s ease-in-out infinite alternate;
 }
 
 .camada.frente {
+    animation: deriva 5s -1s ease-in-out infinite alternate;
+}
+
+.camada.frente .forma {
     background:
         /* topo das nuvens iluminado pela lua */
         radial-gradient(12% 6% at 55% 8%, rgba(255, 225, 215, 0.16), transparent 70%),
@@ -1496,7 +1545,6 @@ body.carregando #container * {
         radial-gradient(19% 13% at 58% 69%, var(--nuvem-3) 58%, transparent 72%),
         radial-gradient(17% 12% at 55% 89%, var(--nuvem-3) 58%, transparent 72%),
         linear-gradient(to right, var(--nuvem-3) 0 44%, transparent 58%);
-    animation: deriva 5s -1s ease-in-out infinite alternate;
 }
 
 /* nuvens "respiram" de leve enquanto carrega */

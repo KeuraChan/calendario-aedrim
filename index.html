@@ -36,14 +36,14 @@
         <div class="abertura-luz"></div>
 
         <div class="nuvem nuvem-esq">
-            <div class="camada fundo"></div>
-            <div class="camada meio"></div>
-            <div class="camada frente"></div>
+            <div class="camada fundo"><div class="forma"></div></div>
+            <div class="camada meio"><div class="forma"></div></div>
+            <div class="camada frente"><div class="forma"></div></div>
         </div>
         <div class="nuvem nuvem-dir">
-            <div class="camada fundo"></div>
-            <div class="camada meio"></div>
-            <div class="camada frente"></div>
+            <div class="camada fundo"><div class="forma"></div></div>
+            <div class="camada meio"><div class="forma"></div></div>
+            <div class="camada frente"><div class="forma"></div></div>
         </div>
 
         <div class="abertura-centro">
@@ -139,7 +139,7 @@
             <!-- Navegação -->
             <div id="navegacao">
                 <label for="estacao">Estação</label>
-                <select id="estacao" onchange="mudarEstacao()">
+                <select id="estacao">
                     <option>Primavera</option>
                     <option>Verão</option>
                     <option>Outono</option>
@@ -147,7 +147,7 @@
                 </select>
 
                 <label for="ano">Ano</label>
-                <input type="number" id="ano" onchange="mudarAno()"> <!-- limites em data/config.js -->
+                <input type="number" id="ano"> <!-- limites em data/config.js -->
 
                 <!-- mostra a estação/ano -->
                 <span id="titulo"></span>
@@ -175,7 +175,7 @@
         <div id="modal-conteudo" role="dialog" aria-modal="true" aria-labelledby="modal-data">
             <div class="modal-topo">
                 <div class="puxador" aria-hidden="true"></div>
-                <span id="fechar" onclick="fecharModal()" role="button" aria-label="Fechar">✕</span>
+                <span id="fechar" role="button" aria-label="Fechar">✕</span>
                 <h2 id="modal-data"></h2>
             </div>
             <ul id="modal-eventos"></ul>

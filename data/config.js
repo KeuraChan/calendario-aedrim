@@ -6,8 +6,8 @@ let anoAtual = 4900;
 let estacaoAtual = "Verão";
 
 // Limites do campo de ano. anoMaximo costuma ser o mesmo ano do presente.
-// anoMinimo precisa alcançar o evento mais antigo (hoje, ano -1000).
-const anoMinimo = -1000;
+// anoMinimo precisa alcançar o evento mais antigo (hoje, ano -1500).
+const anoMinimo = -1500;
 const anoMaximo = 4900;
 
 // Referência das fases da lua: um dia conhecido e a fase dele.

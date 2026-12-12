@@ -36,7 +36,7 @@ Calendário interativo do mundo de RPG de mesa **Aedrim**. Ele mostra aos jogado
   | Outono | 91 |
   | Inverno | 92 |
 
-- **Ano atual e limites:** definidos em `data/config.js`. Hoje o site abre no Verão do ano 4900, e o campo de ano vai de -1000 (`anoMinimo`) a 4900 (`anoMaximo`).
+- **Ano atual e limites:** definidos em `data/config.js`. Hoje o site abre no Verão do ano 4900, e o campo de ano vai de -1500 (`anoMinimo`) a 4900 (`anoMaximo`).
 - **Fases da lua:** são 6 fases (Nova, Crescente, Meia-crescente, Cheia, Meia-minguante e Minguante), e cada uma dura 7 dias. O ciclo é calculado a partir de uma data de referência em `data/config.js` (`referenciaLua`: ano 4900, Verão, dia 3, Minguante).
 
 ---
@@ -51,7 +51,8 @@ data/config.js        Ano e estação em que o site abre, limites de ano e refer
 data/eventos-fixos.js Feriados anuais e eventos definidores (história do mundo)
 data/campanha.js      Eventos das sessões da campanha (únicos)
 data/eventos.js       Junta as duas listas acima no array `eventos` usado pelo app
-assets/               Mapa de fundo (AedrimMap.jpg) e ícones das fases da lua
+scripts/              Validador dos eventos (roda no GitHub Actions)
+assets/               Mapa de fundo (AedrimMap.webp) e ícones das fases da lua
 .github/workflows/    Workflow de deploy no GitHub Pages
 ```
 
@@ -78,5 +79,9 @@ Cada evento é um objeto nas listas de `data/`:
 ```
 
 Para avançar o "presente" da campanha, mude `anoAtual`, `estacaoAtual` e `anoMaximo` em `data/config.js`. Não é preciso mexer em nenhum outro arquivo.
+
+### Conferência automática
+
+A cada push no `desenvolvimento` ou na `main`, o GitHub Actions roda `scripts/validar-eventos.js`. Ele confere se cada evento tem estação válida (com acento), dia dentro da estação, ano dentro dos limites do `config.js`, campos `true`/`false` corretos e se os arquivos não têm erro de sintaxe (vírgula, chave ou aspas faltando). Se algo estiver errado, o check fica vermelho na aba **Actions** e o log diz qual evento corrigir. Para rodar no computador: `node scripts/validar-eventos.js`.
 
 ---
