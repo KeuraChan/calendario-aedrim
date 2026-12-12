@@ -1,6 +1,6 @@
 # Calendário de Aedrim
 
-### 🌙 Acesse o site: **[keurachan.github.io/calendario-aedrim](https://keurachan.github.io/calendario-aedrim/)**
+### Acesse o site: **[keurachan.github.io/calendario-aedrim](https://keurachan.github.io/calendario-aedrim/)**
 
 Calendário interativo do mundo de RPG de mesa **Aedrim**. Ele mostra aos jogadores os feriados, os eventos históricos e os acontecimentos da campanha ao longo dos anos. É um site estático (HTML, CSS e JavaScript puro, sem build nem dependências), publicado pelo GitHub Pages.
 
@@ -77,17 +77,6 @@ Cada evento é um objeto nas listas de `data/`:
 },
 ```
 
-- **Sessão da campanha:** adicione em `data/campanha.js` com `comemorativa: false`.
-- **Feriado anual:** adicione em `data/eventos-fixos.js` com `comemorativa: true`.
-- **Evento histórico:** adicione na seção "EVENTOS DEFINIDORES" de `data/eventos-fixos.js` com `definidor: true`.
-
 Para avançar o "presente" da campanha, mude `anoAtual` e `estacaoAtual` em `data/config.js`. Se passar do ano 4900, aumente também o limite em `index.html` (`max="4900"` no campo de ano) e em `js/app.js` (função `mudarAno`).
 
 ---
-
-## Desenvolvimento e publicação
-
-- **`desenvolvimento`:** branch onde as mudanças são feitas e testadas.
-- **`main`:** produção. Tudo o que entra na `main` é publicado no GitHub Pages.
-
-Para testar localmente, abra o `index.html` no navegador ou rode um servidor simples na pasta do projeto (por exemplo, `python -m http.server`) e acesse `http://localhost:8000`.
