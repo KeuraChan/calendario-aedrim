@@ -1287,8 +1287,8 @@ const eventosCampanha = [
   eventos: [
 	  "Ceres passa a manhã vendendo joias e outros objetos de valor. A anã compra um cavalo para Luke e coleta 5 kg de comida nas redondezas da cidade de Taverna do Dragão Dormente.",
 	  "Comemorando na cidade, Ceres, Jean-Paul e Luke participam da competição do Desafio de Queda (Osenniy Vyzov)",
-	  "Jean-Paul vence o Desafio de Queda (Osenniy Vyzov), ficando conhecido como Barriga de Ferro (Zheleznyy Zhivot).",
-	  "Jean-Paul recebe um carregamento de 360 litros de cerveja, um Rubi Puro de Mihödir e o título de Barriga de Ferro (Zheleznyy Zhivot).",
+	  "Jean-Paul vence o Desafio de Queda (Osenniy Vyzov), ficando conhecido como Barriga de Pedra (Kamennyy Zhivot).",
+	  "Jean-Paul recebe um carregamento de 360 litros de cerveja, um Rubi Puro de Mihödir e o título de Barriga de Pedra (Kamennyy Zhivot).",
 	  "Após as competições, Ceres, Jean-Paul, Rafaella, Luke e Tilayra se reúnem mais uma vez. Rafaella conta sobre alguns estranhos que estavam atrás da garota elfa que, 'mexeu com as pessoas erradas' com um grupo que se chamou de 'Garra' indo atrás dela.",
 	  "Recusando o pedido de ajuda da menina, ela se retira enquanto Ceres, Jean-Paul, Rafaella, Luke e Tilayra abrem uma conta no banco.",
 	],
