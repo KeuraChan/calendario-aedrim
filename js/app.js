@@ -95,9 +95,8 @@ function ondaNoCard(card, e) {
 }
 
 // ==== FASES DA LUA ====
-// ponto base: 4900, Verão, dia 7 = Minguante
-const baseLua = { ano: 4900, estacao: "Verão", dia: 3, fase: 5 };
-// fases: 0=Nova, 1=Crescente, 2=Meia-crescente, 3=Cheia, 4=Meia-minguante, 5=Minguante
+// ponto de referência definido em data/config.js (referenciaLua)
+const baseLua = referenciaLua;
 
 function getDiasTotais(ano, estacao, dia) {
   const idx = estacoes.indexOf(estacao);
@@ -528,8 +527,10 @@ function mudarEstacao() {
 
 // Troca ano pelo input
 function mudarAno() {
-  anoAtual = parseInt(document.getElementById("ano").value);
-  if (anoAtual > 4900) anoAtual = 4900;
+  const campo = document.getElementById("ano");
+  const valor = parseInt(campo.value, 10);
+  if (!Number.isNaN(valor)) anoAtual = Math.min(anoMaximo, Math.max(anoMinimo, valor));
+  campo.value = anoAtual; // mostra o valor corrigido se passou dos limites
   renderCalendario();
 }
 
@@ -649,8 +650,11 @@ document.addEventListener("keydown", (e) => {
 })();
 
 document.addEventListener("DOMContentLoaded", () => {
+  const campoAno = document.getElementById("ano");
+  campoAno.min = anoMinimo; // limites vêm de data/config.js
+  campoAno.max = anoMaximo;
   document.getElementById("estacao").value = estacaoAtual;
-  document.getElementById("ano").value = anoAtual;
+  campoAno.value = anoAtual;
   renderCalendario();
   renderDefinidores();
 });

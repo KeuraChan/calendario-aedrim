@@ -36,8 +36,8 @@ Calendário interativo do mundo de RPG de mesa **Aedrim**. Ele mostra aos jogado
   | Outono | 91 |
   | Inverno | 92 |
 
-- **Ano atual:** definido em `data/config.js` (hoje, Verão do ano 4900). O site abre nessa data e não deixa avançar além do ano 4900.
-- **Fases da lua:** são 6 fases (Nova, Crescente, Meia-crescente, Cheia, Meia-minguante e Minguante), e cada uma dura 7 dias. O ciclo é calculado a partir de uma data de referência em `js/app.js` (`baseLua`: ano 4900, Verão, dia 3, Minguante).
+- **Ano atual e limites:** definidos em `data/config.js`. Hoje o site abre no Verão do ano 4900, e o campo de ano vai de -1000 (`anoMinimo`) a 4900 (`anoMaximo`).
+- **Fases da lua:** são 6 fases (Nova, Crescente, Meia-crescente, Cheia, Meia-minguante e Minguante), e cada uma dura 7 dias. O ciclo é calculado a partir de uma data de referência em `data/config.js` (`referenciaLua`: ano 4900, Verão, dia 3, Minguante).
 
 ---
 
@@ -47,7 +47,7 @@ Calendário interativo do mundo de RPG de mesa **Aedrim**. Ele mostra aos jogado
 index.html            Página: tela de abertura, navegação, busca, legenda, calendário e painéis
 css/style.css         Todo o visual (tema escuro, animações, versão para celular)
 js/app.js             Lógica: monta o calendário, fases da lua, linha do tempo, busca e painéis
-data/config.js        Ano e estação em que o site abre
+data/config.js        Ano e estação em que o site abre, limites de ano e referência da lua
 data/eventos-fixos.js Feriados anuais e eventos definidores (história do mundo)
 data/campanha.js      Eventos das sessões da campanha (únicos)
 data/eventos.js       Junta as duas listas acima no array `eventos` usado pelo app
@@ -77,6 +77,6 @@ Cada evento é um objeto nas listas de `data/`:
 },
 ```
 
-Para avançar o "presente" da campanha, mude `anoAtual` e `estacaoAtual` em `data/config.js`. Se passar do ano 4900, aumente também o limite em `index.html` (`max="4900"` no campo de ano) e em `js/app.js` (função `mudarAno`).
+Para avançar o "presente" da campanha, mude `anoAtual`, `estacaoAtual` e `anoMaximo` em `data/config.js`. Não é preciso mexer em nenhum outro arquivo.
 
 ---
