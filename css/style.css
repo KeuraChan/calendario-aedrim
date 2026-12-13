@@ -406,6 +406,143 @@ main {
     margin-top: 10px;
 }
 
+/* logo e filtros da barra fixa: escondidos até a busca grudar no topo */
+.barra-logo,
+.barra-filtros,
+.barra-tl {
+    display: none;
+}
+
+.busca-campo {
+    position: relative; /* referência do ícone da lupa */
+    flex: 1;
+    min-width: 0;
+}
+
+#busca-container.fixa {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    max-width: 860px;
+}
+
+#busca-container.fixa .barra-logo,
+#busca-container.fixa .barra-filtros,
+#busca-container.fixa .barra-tl {
+    display: flex;
+    align-items: center;
+    animation: aparecer-barra 0.3s var(--suave) both;
+}
+
+.barra-logo {
+    gap: 10px;
+    font-family: var(--fonte-titulo);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: #f1dcc0;
+    white-space: nowrap;
+}
+
+.barra-logo .emblema {
+    width: 34px;
+    height: 34px;
+    animation: none;
+}
+
+/* telas largas: o logo vai para o canto esquerdo da tela */
+@media (min-width: 1200px) {
+    #busca-container.fixa .barra-logo {
+        position: absolute;
+        left: calc(50% - 50vw + 24px);
+        top: 50%;
+        margin-top: -17px;
+    }
+}
+
+/* telas médias: só o emblema, dentro da barra */
+@media (max-width: 1199px) {
+    .barra-logo span {
+        display: none;
+    }
+}
+
+.barra-filtros {
+    gap: 6px;
+}
+
+.barra-filtros select,
+.barra-filtros input {
+    padding: 7px 9px;
+    font-size: 15px;
+    color: var(--texto);
+    background: var(--painel-claro);
+    border: 1px solid var(--borda-clara);
+    border-radius: 8px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.barra-filtros input {
+    width: 82px;
+}
+
+.barra-filtros select:focus,
+.barra-filtros input:focus {
+    border-color: var(--carmesim);
+    box-shadow: 0 0 0 3px rgba(245, 66, 66, 0.25);
+    outline: none;
+}
+
+/* botão da linha do tempo na barra fixa (abre o mesmo menu do botão grande) */
+.barra-tl {
+    gap: 8px;
+    padding: 8px 14px 8px 11px;
+    font-family: var(--fonte-titulo);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--texto);
+    background: linear-gradient(180deg, #26262b, #18181b);
+    border: 1px solid rgba(245, 66, 66, 0.45);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.barra-tl:hover,
+.barra-tl:focus-visible {
+    border-color: var(--carmesim);
+    box-shadow: 0 0 12px 1px var(--brilho);
+    outline: none;
+}
+
+.barra-tl .icone-tl {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+    color: var(--carmesim-claro);
+}
+
+/* telas médias e celular: só o ícone */
+@media (max-width: 1199px) {
+    .barra-tl span {
+        display: none;
+    }
+
+    .barra-tl {
+        padding: 8px 10px;
+    }
+}
+
+@keyframes aparecer-barra {
+    from { opacity: 0; transform: translateY(-4px); }
+}
+
 /* marcador invisível logo acima da busca: quando ele sai da tela, a busca grudou */
 .busca-sentinela {
     height: 1px;
@@ -420,12 +557,13 @@ main {
     height: 18px;
     transform: translateY(-50%);
     color: var(--texto-fraco);
+    z-index: 1; /* o blur do campo cria camada própria e cobria a lupa */
     pointer-events: none;
     transition: color 0.2s;
 }
 
 /* o ícone fica antes do input; usa o :focus-within do container */
-#busca-container:focus-within .icone-busca {
+.busca-campo:focus-within .icone-busca {
     color: var(--carmesim-claro);
 }
 
@@ -1229,6 +1367,17 @@ main {
         padding-right: 50px;
     }
 
+    /* barra fixa no celular: logo e filtros em cima, busca embaixo */
+    #busca-container.fixa .busca-campo {
+        flex-basis: 100%;
+        order: 1; /* busca na linha de baixo; logo, filtros e linha do tempo em cima */
+    }
+
+    .barra-filtros select,
+    .barra-filtros input {
+        font-size: 16px; /* evita o zoom automático no iPhone */
+    }
+
     #navegacao {
         width: 100%;
         gap: 8px 10px;
@@ -1544,6 +1693,15 @@ body.carregando .marca *,
 body.carregando #container,
 body.carregando #container * {
     animation-play-state: paused;
+}
+
+/* Na descida da abertura, o topo (logo, linha do tempo, filtros e busca) já vem
+   junto com o calendário, em vez de esperar a própria animação de entrada. */
+body.descida .marca,
+body.descida #toggle-menu,
+body.descida #navegacao,
+body.descida #busca-container {
+    animation: none;
 }
 
 #abertura {
