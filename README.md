@@ -36,8 +36,8 @@ Calendário interativo do mundo de RPG de mesa **Aedrim**. Ele mostra aos jogado
   | Outono | 91 |
   | Inverno | 92 |
 
-- **Ano atual:** definido em `data/config.js` (hoje, Verão do ano 4900). O site abre nessa data e não deixa avançar além do ano 4900.
-- **Fases da lua:** são 6 fases (Nova, Crescente, Meia-crescente, Cheia, Meia-minguante e Minguante), e cada uma dura 7 dias. O ciclo é calculado a partir de uma data de referência em `js/app.js` (`baseLua`: ano 4900, Verão, dia 3, Minguante).
+- **Ano atual e limites:** definidos em `data/config.js`. Hoje o site abre no Verão do ano 4900, e o campo de ano vai de -1500 (`anoMinimo`) a 4900 (`anoMaximo`).
+- **Fases da lua:** são 6 fases (Nova, Crescente, Meia-crescente, Cheia, Meia-minguante e Minguante), e cada uma dura 7 dias. O ciclo é calculado a partir de uma data de referência em `data/config.js` (`referenciaLua`: ano 4900, Verão, dia 3, Minguante).
 
 ---
 
@@ -47,16 +47,18 @@ Calendário interativo do mundo de RPG de mesa **Aedrim**. Ele mostra aos jogado
 index.html            Página: tela de abertura, navegação, busca, legenda, calendário e painéis
 css/style.css         Todo o visual (tema escuro, animações, versão para celular)
 js/app.js             Lógica: monta o calendário, fases da lua, linha do tempo, busca e painéis
-data/config.js        Ano e estação em que o site abre
+data/config.js        Ano e estação em que o site abre, limites de ano e referência da lua
 data/eventos-fixos.js Feriados anuais e eventos definidores (história do mundo)
 data/campanha.js      Eventos das sessões da campanha (únicos)
+data/periodos.js      Períodos de vários dias (plantio, colheita...)
 data/eventos.js       Junta as duas listas acima no array `eventos` usado pelo app
-assets/               Mapa de fundo (AedrimMap.jpg) e ícones das fases da lua
+scripts/              Validador dos eventos (roda no GitHub Actions)
+assets/               Mapa de fundo (AedrimMap.webp original, -media 2560 px e -previa leve) e ícones das fases da lua
 .github/workflows/    Workflow de deploy no GitHub Pages
 ```
 
 Os scripts são carregados nesta ordem no `index.html`, e ela importa:
-`config → eventos-fixos → campanha → eventos → app`.
+`config → eventos-fixos → campanha → periodos → eventos → app`.
 
 ---
 
@@ -77,6 +79,42 @@ Cada evento é um objeto nas listas de `data/`:
 },
 ```
 
-Para avançar o "presente" da campanha, mude `anoAtual` e `estacaoAtual` em `data/config.js`. Se passar do ano 4900, aumente também o limite em `index.html` (`max="4900"` no campo de ano) e em `js/app.js` (função `mudarAno`).
+Para avançar o "presente" da campanha, mude `anoAtual`, `estacaoAtual` e `anoMaximo` em `data/config.js`. Não é preciso mexer em nenhum outro arquivo.
+
+### Períodos (plantio, colheita, festivais de vários dias)
+
+Um período aparece como uma linha suave na cor dele no topo dos quadrados, ligando o primeiro ao último dia (o quadrado em si não é pintado). O primeiro dia ganha também o marcador de período (um traço na cor dele), no mesmo padrão dos marcadores de evento. Os períodos da estação aparecem na legenda (ⓘ), e o painel do dia mostra "dia X de N".
+
+- **Período do ano** (plantio, colheita...): adicione em `data/periodos.js`:
+
+  ```js
+  {
+    nome: "Época de plantio",
+    cor: "#6fbf73",                          // cor no formato #rrggbb
+    inicio: { estacao: "Primavera", dia: 5 },
+    fim: { estacao: "Primavera", dia: 40 },  // pode terminar em outra estação
+    descricao: "Época de semear os campos.", // opcional
+    // desde: 4000, ate: 4900,               // opcional: só nesses anos
+  },
+  ```
+
+- **Período que acontece várias vezes no ano** (como as colheitas): troque `inicio`/`fim` por uma lista `intervalos`, cada um com seu `inicio`, `fim` e, se quiser, sua `descricao`:
+
+  ```js
+  {
+    nome: "Colheita",
+    cor: "#e07b39",
+    intervalos: [
+      { inicio: { estacao: "Verão", dia: 15 }, fim: { estacao: "Verão", dia: 25 }, descricao: "Corte do feno." },
+      { inicio: { estacao: "Verão", dia: 70 }, fim: { estacao: "Outono", dia: 10 }, descricao: "Colheita dos grãos." },
+    ],
+  },
+  ```
+
+- **Festival com vários dias:** no próprio evento em `data/eventos-fixos.js`, acrescente `duracao` com o número de dias. Por exemplo, `duracao: 5` num festival do dia 40 marca do dia 40 ao 44.
+
+### Conferência automática
+
+A cada push no `desenvolvimento` ou na `main`, o GitHub Actions roda `scripts/validar-eventos.js`. Ele confere se cada evento tem estação válida (com acento), dia dentro da estação, ano dentro dos limites do `config.js`, campos `true`/`false` corretos e se os arquivos não têm erro de sintaxe (vírgula, chave ou aspas faltando). Se algo estiver errado, o check fica vermelho na aba **Actions** e o log diz qual evento corrigir. Para rodar no computador: `node scripts/validar-eventos.js`.
 
 ---
