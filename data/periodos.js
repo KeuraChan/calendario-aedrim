@@ -32,7 +32,7 @@ const periodos = [
     intervalos: [
       { inicio: { estacao: "Primavera", dia: 1 }, fim: { estacao: "Primavera", dia: 30 }, descricao: "Semeadura de primavera: cevada, aveia, trigo de primavera e legumes." },
       { inicio: { estacao: "Verão", dia: 46 }, fim: { estacao: "Verão", dia: 56 }, descricao: "Segundo plantio, logo após o Festival das Colheitas: hortaliças e nabos para o outono." },
-      { inicio: { estacao: "Outono", dia: 55 }, fim: { estacao: "Outono", dia: 80 }, descricao: "Semeadura de outono: trigo e centeio de inverno." },
+      { inicio: { estacao: "Outono", dia: 55 }, fim: { estacao: "Outono", dia: 80 }, descricao: "Semeadura de outono: trigo e centeio de inverno, que passam o inverno no campo e são colhidos na colheita dos grãos do verão seguinte." },
     ],
   },
   {
@@ -40,7 +40,7 @@ const periodos = [
     cor: "#e07b39",
     intervalos: [
       { inicio: { estacao: "Primavera", dia: 70 }, fim: { estacao: "Primavera", dia: 85 }, descricao: "Corte do feno." },
-      { inicio: { estacao: "Verão", dia: 15 }, fim: { estacao: "Verão", dia: 39 }, descricao: "Colheita dos grãos, encerrada na véspera do Festival das Colheitas." },
+      { inicio: { estacao: "Verão", dia: 15 }, fim: { estacao: "Verão", dia: 39 }, descricao: "Colheita dos grãos (os da primavera e o trigo e centeio semeados no outono anterior), encerrada na véspera do Festival das Colheitas." },
       { inicio: { estacao: "Outono", dia: 25 }, fim: { estacao: "Outono", dia: 50 }, descricao: "Colheita das frutas, uvas e hortaliças." },
     ],
   },
