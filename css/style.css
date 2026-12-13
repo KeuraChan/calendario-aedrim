@@ -406,6 +406,98 @@ main {
     margin-top: 10px;
 }
 
+/* logo e filtros da barra fixa: escondidos até a busca grudar no topo */
+.barra-logo,
+.barra-filtros {
+    display: none;
+}
+
+.busca-campo {
+    position: relative; /* referência do ícone da lupa */
+    flex: 1;
+    min-width: 0;
+}
+
+#busca-container.fixa {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    max-width: 720px;
+}
+
+#busca-container.fixa .barra-logo,
+#busca-container.fixa .barra-filtros {
+    display: flex;
+    align-items: center;
+    animation: aparecer-barra 0.3s var(--suave) both;
+}
+
+.barra-logo {
+    gap: 10px;
+    font-family: var(--fonte-titulo);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: #f1dcc0;
+    white-space: nowrap;
+}
+
+.barra-logo .emblema {
+    width: 34px;
+    height: 34px;
+    animation: none;
+}
+
+/* telas largas: o logo vai para o canto esquerdo da tela */
+@media (min-width: 1200px) {
+    #busca-container.fixa .barra-logo {
+        position: absolute;
+        left: calc(50% - 50vw + 24px);
+        top: 50%;
+        margin-top: -17px;
+    }
+}
+
+/* telas médias: só o emblema, dentro da barra */
+@media (max-width: 1199px) {
+    .barra-logo span {
+        display: none;
+    }
+}
+
+.barra-filtros {
+    gap: 6px;
+}
+
+.barra-filtros select,
+.barra-filtros input {
+    padding: 7px 9px;
+    font-size: 15px;
+    color: var(--texto);
+    background: var(--painel-claro);
+    border: 1px solid var(--borda-clara);
+    border-radius: 8px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.barra-filtros input {
+    width: 82px;
+}
+
+.barra-filtros select:focus,
+.barra-filtros input:focus {
+    border-color: var(--carmesim);
+    box-shadow: 0 0 0 3px rgba(245, 66, 66, 0.25);
+    outline: none;
+}
+
+@keyframes aparecer-barra {
+    from { opacity: 0; transform: translateY(-4px); }
+}
+
 /* marcador invisível logo acima da busca: quando ele sai da tela, a busca grudou */
 .busca-sentinela {
     height: 1px;
@@ -420,12 +512,13 @@ main {
     height: 18px;
     transform: translateY(-50%);
     color: var(--texto-fraco);
+    z-index: 1; /* o blur do campo cria camada própria e cobria a lupa */
     pointer-events: none;
     transition: color 0.2s;
 }
 
 /* o ícone fica antes do input; usa o :focus-within do container */
-#busca-container:focus-within .icone-busca {
+.busca-campo:focus-within .icone-busca {
     color: var(--carmesim-claro);
 }
 
@@ -1227,6 +1320,16 @@ main {
     /* barra fixa: deixa espaço para o botão da legenda (canto superior direito) */
     #busca-container.fixa {
         padding-right: 50px;
+    }
+
+    /* barra fixa no celular: logo e filtros em cima, busca embaixo */
+    #busca-container.fixa .busca-campo {
+        flex-basis: 100%;
+    }
+
+    .barra-filtros select,
+    .barra-filtros input {
+        font-size: 16px; /* evita o zoom automático no iPhone */
     }
 
     #navegacao {

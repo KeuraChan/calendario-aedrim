@@ -164,11 +164,32 @@
                 <span id="titulo"></span>
             </div>
             <div id="busca-container">
-              <svg class="icone-busca" viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/>
-                <path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-              </svg>
-              <input type="text" id="busca" placeholder="Buscar eventos..." autocomplete="off" />
+              <!-- Só aparecem quando a busca gruda no topo ao rolar (classe .fixa) -->
+              <a class="barra-logo" href="#" aria-label="Voltar ao topo">
+                <svg class="emblema" viewBox="0 0 48 48" aria-hidden="true">
+                  <circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55"/>
+                  <path d="M24 0.5v6M24 41.5v6M0.5 24h6M41.5 24h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <path class="emblema-lua" d="M27 14 A10 10 0 1 0 27 34 A12 12 0 0 1 27 14 Z"/>
+                  <path class="emblema-estrela" d="M30.5 17.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/>
+                </svg>
+                <span>Aedrim</span>
+              </a>
+              <div class="barra-filtros">
+                <select id="estacao-barra" aria-label="Estação">
+                  <option>Primavera</option>
+                  <option>Verão</option>
+                  <option>Outono</option>
+                  <option>Inverno</option>
+                </select>
+                <input type="number" id="ano-barra" aria-label="Ano">
+              </div>
+              <div class="busca-campo">
+                <svg class="icone-busca" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/>
+                  <path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <input type="text" id="busca" placeholder="Buscar eventos..." autocomplete="off" />
+              </div>
               <ul id="resultados-busca"></ul>
             </div>
 

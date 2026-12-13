@@ -134,6 +134,7 @@ window.addEventListener("resize", () => {
 function renderCalendario() {
   const cal = document.getElementById("calendario");
   cal.innerHTML = "";
+  sincronizarFiltros();
   const titulo = document.getElementById("titulo");
   const novoTitulo = `${estacaoAtual} · Ano ${anoAtual}`;
   if (titulo.textContent !== novoTitulo) {
@@ -686,6 +687,12 @@ function fecharModal() {
   window.addEventListener("pointercancel", soltar);
 })();
 
+// Mantém iguais os filtros do topo e os da barra fixa (que aparece ao rolar)
+function sincronizarFiltros() {
+  for (const id of ["estacao", "estacao-barra"]) document.getElementById(id).value = estacaoAtual;
+  for (const id of ["ano", "ano-barra"]) document.getElementById(id).value = anoAtual;
+}
+
 // Troca estação pelo select
 function mudarEstacao() {
   estacaoAtual = document.getElementById("estacao").value;
@@ -704,6 +711,19 @@ function mudarAno() {
 // Liga os controles do HTML (antes eram onchange/onclick direto no index.html)
 document.getElementById("estacao").addEventListener("change", mudarEstacao);
 document.getElementById("ano").addEventListener("change", mudarAno);
+// filtros da barra fixa: copiam o valor para os do topo e usam as mesmas funções
+document.getElementById("estacao-barra").addEventListener("change", (e) => {
+  document.getElementById("estacao").value = e.target.value;
+  mudarEstacao();
+});
+document.getElementById("ano-barra").addEventListener("change", (e) => {
+  document.getElementById("ano").value = e.target.value;
+  mudarAno();
+});
+document.querySelector(".barra-logo").addEventListener("click", (e) => {
+  e.preventDefault();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
 document.getElementById("fechar").addEventListener("click", fecharModal);
 
 const toggleMenu = document.getElementById("toggle-menu");
@@ -834,6 +854,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const campoAno = document.getElementById("ano");
   campoAno.min = anoMinimo; // limites vêm de data/config.js
   campoAno.max = anoMaximo;
+  const anoBarra = document.getElementById("ano-barra");
+  anoBarra.min = anoMinimo;
+  anoBarra.max = anoMaximo;
   document.getElementById("estacao").value = estacaoAtual;
   campoAno.value = anoAtual;
   renderCalendario();
