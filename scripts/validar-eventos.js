@@ -8,7 +8,7 @@ const path = require("path");
 const vm = require("vm");
 
 const raiz = path.join(__dirname, "..");
-const arquivos = ["data/config.js", "data/eventos-fixos.js", "data/campanha.js", "data/eventos.js"];
+const arquivos = ["data/config.js", "data/eventos-fixos.js", "data/campanha.js", "data/periodos.js", "data/eventos.js"];
 
 // Carrega os arquivos na mesma ordem do index.html, num contexto isolado
 const contexto = vm.createContext({});
@@ -23,12 +23,12 @@ for (const arq of arquivos) {
 }
 // let/const ficam no escopo do script; expõe o que precisamos
 const dados = vm.runInContext(
-  "({ eventos, eventosFixos, eventosCampanha, anoAtual, estacaoAtual, anoMinimo, anoMaximo, referenciaLua })",
+  "({ eventos, eventosFixos, eventosCampanha, periodos, anoAtual, estacaoAtual, anoMinimo, anoMaximo, referenciaLua })",
   contexto
 );
 
 const diasPorEstacao = { Primavera: 91, Verão: 91, Outono: 91, Inverno: 92 };
-const camposConhecidos = new Set(["ano", "estacao", "dia", "eventos", "comemorativa", "definidor"]);
+const camposConhecidos = new Set(["ano", "estacao", "dia", "eventos", "comemorativa", "definidor", "duracao"]);
 const erros = [];
 const avisos = [];
 
@@ -58,6 +58,8 @@ function conferirLista(nome, lista) {
     if (typeof ev.comemorativa !== "boolean") erros.push(`${onde}: "comemorativa" precisa ser true ou false`);
     if (ev.definidor !== undefined && typeof ev.definidor !== "boolean")
       erros.push(`${onde}: "definidor" precisa ser true ou false`);
+    if (ev.duracao !== undefined && (!Number.isInteger(ev.duracao) || ev.duracao < 1 || ev.duracao > 365))
+      erros.push(`${onde}: "duracao" precisa ser um número inteiro de dias (1 a 365)`);
     if (ev.definidor && ev.comemorativa) avisos.push(`${onde}: é definidor e comemorativo ao mesmo tempo`);
     for (const campo of Object.keys(ev))
       if (!camposConhecidos.has(campo)) avisos.push(`${onde}: campo desconhecido "${campo}" (erro de digitação?)`);
@@ -66,6 +68,23 @@ function conferirLista(nome, lista) {
 
 conferirLista("eventosFixos", dados.eventosFixos);
 conferirLista("eventosCampanha", dados.eventosCampanha);
+// Períodos (data/periodos.js)
+const camposPeriodo = new Set(["nome", "cor", "inicio", "fim", "desde", "ate", "descricao"]);
+(Array.isArray(dados.periodos) ? dados.periodos : (erros.push("data/periodos.js: periodos não é uma lista"), [])).forEach((p, i) => {
+  const onde = `periodos[${i}]${p && p.nome ? ` (${p.nome})` : ""}`;
+  if (!p || typeof p.nome !== "string" || !p.nome.trim()) erros.push(`${onde}: "nome" vazio`);
+  if (!p || !/^#[0-9a-fA-F]{6}$/.test(p.cor)) erros.push(`${onde}: "cor" precisa ser no formato #rrggbb`);
+  for (const lado of ["inicio", "fim"]) {
+    const d = p && p[lado];
+    if (!d || typeof d !== "object") erros.push(`${onde}: falta "${lado}" ({ estacao, dia })`);
+    else conferirData(`${onde} ${lado}`, dados.anoAtual, d.estacao, d.dia);
+  }
+  for (const lado of ["desde", "ate"])
+    if (p && p[lado] !== undefined && !Number.isInteger(p[lado])) erros.push(`${onde}: "${lado}" precisa ser um ano inteiro`);
+  for (const campo of Object.keys(p || {}))
+    if (!camposPeriodo.has(campo)) avisos.push(`${onde}: campo desconhecido "${campo}" (erro de digitação?)`);
+});
+
 conferirData("config.js (data atual)", dados.anoAtual, dados.estacaoAtual, 1);
 conferirData("config.js (referenciaLua)", dados.referenciaLua.ano, dados.referenciaLua.estacao, dados.referenciaLua.dia);
 if (dados.eventos.length !== dados.eventosFixos.length + dados.eventosCampanha.length)

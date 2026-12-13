@@ -489,7 +489,8 @@ main {
     display: grid;
     /* 10 dias por semana, colunas fluidas */
     grid-template-columns: repeat(10, minmax(0, 1fr));
-    gap: 6px;
+    --gap: 6px; /* as faixas dos períodos usam este valor para atravessar o espaço */
+    gap: var(--gap);
     width: 100%;
 }
 
@@ -501,7 +502,8 @@ main {
     display: flex;
     flex-direction: column;
     padding: 6px 7px;
-    overflow: hidden;
+    /* sem overflow: hidden, para as faixas dos períodos passarem para o vizinho;
+       a onda do clique fica presa no .recorte */
     font-size: clamp(11px, 1.3vw, 14px);
     text-align: right;
     color: var(--texto-suave);
@@ -544,8 +546,11 @@ main {
 }
 
 /* dias com eventos: clicáveis */
-.dia.tem-evento {
+.dia.clicavel {
     cursor: pointer;
+}
+
+.dia.tem-evento {
     color: var(--texto);
 }
 
@@ -560,7 +565,7 @@ main {
 }
 
 @media (hover: hover) {
-    .dia.tem-evento:hover {
+    .dia.clicavel:hover {
         transform: translateY(-3px) scale(1.04);
         border-color: var(--carmesim);
         box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5), 0 0 12px var(--brilho);
@@ -572,15 +577,98 @@ main {
         box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5), 0 0 12px rgba(233, 185, 73, 0.45);
     }
 
-    .dia.tem-evento:hover::after {
+    .dia.clicavel:hover::after {
         background: var(--texto);
     }
 }
 
 /* afunda ao clicar/tocar */
-.dia.tem-evento:active {
+.dia.clicavel:active {
     transform: scale(0.93);
     transition-duration: 0.08s;
+}
+
+/* ---- Períodos: quadrado tingido + faixa no topo ligando os dias ---- */
+.dia.tem-periodo {
+    border-color: color-mix(in srgb, var(--cor-periodo) 45%, transparent);
+    background: linear-gradient(160deg,
+        color-mix(in srgb, var(--cor-periodo) 26%, #1d1d21) 0%,
+        color-mix(in srgb, var(--cor-periodo) 12%, #17171a) 100%);
+}
+
+/* dia com evento + período: a cor do evento continua na borda */
+.dia.tem-periodo.tem-definidor { border-color: rgba(245, 66, 66, 0.6); }
+.dia.tem-periodo.tem-comemorativo { border-color: rgba(233, 185, 73, 0.6); }
+
+.faixa {
+    position: absolute;
+    top: calc(-1px + var(--nivel, 0) * 6px);
+    /* passa metade do espaço (+2px de sobra) para cada lado: com o vizinho, a faixa fica contínua */
+    left: calc(var(--gap, 6px) / -2 - 2px);
+    right: calc(var(--gap, 6px) / -2 - 2px);
+    height: 4px;
+    background: var(--cor);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--cor) 55%, transparent);
+    pointer-events: none;
+}
+
+.faixa.borda-esq { left: -1px; }
+.faixa.borda-dir { right: -1px; }
+.faixa.comeca { left: 6px; border-top-left-radius: 3px; border-bottom-left-radius: 3px; }
+.faixa.termina { right: 6px; border-top-right-radius: 3px; border-bottom-right-radius: 3px; }
+
+.faixa-legenda {
+    width: 18px;
+    height: 6px;
+    flex: none;
+    border-radius: 3px;
+    background: var(--cor);
+}
+
+#legenda .legenda-titulo {
+    margin-top: 12px;
+    font-size: 11px;
+    color: var(--texto-fraco);
+}
+
+#legenda #legenda-periodos {
+    padding-top: 0;
+}
+
+#legenda .legenda-titulo {
+    margin-bottom: 0;
+}
+
+#modal-eventos .item.periodo {
+    color: var(--texto);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--cor) 18%, transparent), transparent);
+    box-shadow: inset 3px 0 0 var(--cor);
+}
+
+#modal-eventos .item.periodo::before {
+    border-radius: 2px;
+    width: 12px;
+    height: 4px;
+    left: 9px;
+    top: 19px;
+    background: var(--cor);
+    box-shadow: none;
+}
+
+#modal-eventos .item.periodo small {
+    display: block;
+    margin-top: 2px;
+    font-size: 13px;
+    color: var(--texto-suave);
+}
+
+/* recorte da onda do clique (o quadrado em si não corta mais nada) */
+.recorte {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
 }
 
 /* onda que sai do ponto clicado */
@@ -612,6 +700,8 @@ main {
 
 /* ======== MARCADORES DE EVENTO (formas em CSS) ======== */
 .marcadores {
+    min-height: 0;
+    overflow: hidden; /* muitos eventos no mesmo dia não saem do quadrado */
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
@@ -967,7 +1057,7 @@ main {
 #legenda.aberta {
     width: 272px;
     max-width: calc(100vw - 30px);
-    max-height: 300px;
+    max-height: 480px;
     border-color: rgba(245, 66, 66, 0.45);
 }
 
@@ -975,7 +1065,7 @@ main {
     #legenda:hover {
         width: 272px;
         max-width: calc(100vw - 30px);
-        max-height: 300px;
+        max-height: 480px;
         border-color: rgba(245, 66, 66, 0.45);
     }
 }
@@ -1023,7 +1113,7 @@ main {
     }
 
     #calendario {
-        gap: 4px;
+        --gap: 4px;
     }
 
     .calendario-wrap {

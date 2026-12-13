@@ -145,6 +145,7 @@ const eventosFixos = [
     dia: 40,
     eventos: ["Festival das Colheitas"],
     comemorativa: true,
+    duracao: 5, // ⚠ EXEMPLO: festival de 5 dias (dias 40 a 44)
   },
   {
     ano: 1800,

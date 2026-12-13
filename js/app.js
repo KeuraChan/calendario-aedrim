@@ -26,6 +26,108 @@ function eventosDoDiaAtual(dia) {
   );
 }
 
+// ==== PERÍODOS (vários dias seguidos: plantio, colheita, festivais longos) ====
+// Dia do ano (1 a 365) a partir de estação + dia
+const diasAntesDaEstacao = {};
+estacoes.reduce((soma, est) => ((diasAntesDaEstacao[est] = soma), soma + diasPorEstacao[est]), 0);
+const DIAS_NO_ANO = estacoes.reduce((soma, est) => soma + diasPorEstacao[est], 0);
+const diaDoAno = (estacao, dia) => diasAntesDaEstacao[estacao] + dia;
+const COR_FESTIVAL = "#e9b949";
+
+// Junta os períodos de data/periodos.js com os festivais que têm "duracao"
+const todosPeriodos = [
+  ...(typeof periodos !== "undefined" ? periodos : []).map((p) => ({
+    nome: p.nome,
+    cor: p.cor,
+    descricao: p.descricao,
+    ini: diaDoAno(p.inicio.estacao, p.inicio.dia),
+    fim: diaDoAno(p.fim.estacao, p.fim.dia),
+    desde: p.desde,
+    ate: p.ate,
+  })),
+  ...eventos
+    .filter((e) => e.duracao > 1)
+    .map((e) => {
+      const ini = diaDoAno(e.estacao, e.dia);
+      return {
+        nome: e.eventos[0],
+        cor: COR_FESTIVAL,
+        ini,
+        fim: ((ini + e.duracao - 2) % DIAS_NO_ANO) + 1,
+        desde: e.ano,
+        ate: e.comemorativa ? undefined : e.ano, // evento único: só no ano dele
+        festival: true,
+      };
+    }),
+];
+
+const duracaoDoPeriodo = (p) => ((p.fim - p.ini + DIAS_NO_ANO) % DIAS_NO_ANO) + 1;
+function periodoContem(p, n) {
+  return p.ini <= p.fim ? n >= p.ini && n <= p.fim : n >= p.ini || n <= p.fim; // atravessa a virada do ano
+}
+function periodosDoDiaAtual(dia) {
+  const n = diaDoAno(estacaoAtual, dia);
+  return todosPeriodos.filter(
+    (p) =>
+      (p.desde === undefined || anoAtual >= p.desde) &&
+      (p.ate === undefined || anoAtual <= p.ate) &&
+      periodoContem(p, n)
+  );
+}
+
+// Faixas no topo do quadrado: ligam os dias do mesmo período por cima do espaço entre eles
+function desenharPeriodos(dia, d, periodosDoDia, colunas) {
+  if (!periodosDoDia.length) return;
+  dia.classList.add("tem-periodo");
+  dia.style.setProperty("--cor-periodo", periodosDoDia[0].cor);
+  const n = diaDoAno(estacaoAtual, d);
+  const coluna = (d - 1) % colunas; // 10 colunas no computador, menos no celular
+  periodosDoDia.slice(0, 3).forEach((p, i) => {
+    const faixa = document.createElement("span");
+    faixa.className = "faixa";
+    faixa.style.setProperty("--cor", p.cor);
+    faixa.style.setProperty("--nivel", i);
+    if (n === p.ini) faixa.classList.add("comeca");
+    if (n === p.fim) faixa.classList.add("termina");
+    if (coluna === 0) faixa.classList.add("borda-esq");
+    if (coluna === colunas - 1 || d === diasPorEstacao[estacaoAtual]) faixa.classList.add("borda-dir");
+    faixa.title = p.nome;
+    dia.appendChild(faixa);
+  });
+}
+
+// Legenda: lista os períodos que aparecem na estação atual
+function atualizarLegendaPeriodos() {
+  const lista = document.getElementById("legenda-periodos");
+  const titulo = document.getElementById("legenda-periodos-titulo");
+  if (!lista) return;
+  const vistos = new Map();
+  for (let d = 1; d <= diasPorEstacao[estacaoAtual]; d++)
+    periodosDoDiaAtual(d).forEach((p) => vistos.set(p.nome, p));
+  lista.innerHTML = "";
+  vistos.forEach((p) => {
+    const li = document.createElement("li");
+    const cor = document.createElement("span");
+    cor.className = "faixa-legenda";
+    cor.style.setProperty("--cor", p.cor);
+    li.append(cor, document.createTextNode(p.nome));
+    lista.appendChild(li);
+  });
+  if (titulo) titulo.hidden = vistos.size === 0;
+}
+
+// Quantas colunas o CSS está usando agora (muda entre computador e celular)
+function colunasDoCalendario() {
+  const cal = document.getElementById("calendario");
+  return getComputedStyle(cal).gridTemplateColumns.split(" ").filter(Boolean).length || 10;
+}
+
+// Se o número de colunas mudar (girar o celular, redimensionar), redesenha as faixas
+let colunasDesenhadas = 0;
+window.addEventListener("resize", () => {
+  if (colunasDesenhadas && colunasDoCalendario() !== colunasDesenhadas) renderCalendario();
+});
+
 // Renderiza o calendário
 function renderCalendario() {
   const cal = document.getElementById("calendario");
@@ -39,6 +141,7 @@ function renderCalendario() {
     titulo.classList.add("trocou");
   }
 
+  const colunas = colunasDoCalendario();
   const fragmento = document.createDocumentFragment(); // monta fora da página e insere de uma vez
   for (let d = 1; d <= diasPorEstacao[estacaoAtual]; d++) {
     const dia = document.createElement("div");
@@ -51,8 +154,10 @@ function renderCalendario() {
     num.textContent = d;
     dia.appendChild(num);
 
-    // Busca eventos do dia
+    // Busca eventos e períodos do dia
     const eventosDoDia = eventosDoDiaAtual(d);
+    const periodosDoDia = periodosDoDiaAtual(d);
+    desenharPeriodos(dia, d, periodosDoDia, colunas);
 
     if (eventosDoDia.length > 0) {
       dia.classList.add("tem-evento");
@@ -70,8 +175,11 @@ function renderCalendario() {
       });
 
       dia.appendChild(containerMarcadores);
+    }
 
-      // Clique: animação de onda + abre o modal com todos os eventos do dia
+    // Clique: animação de onda + abre o modal com os eventos e períodos do dia
+    if (eventosDoDia.length || periodosDoDia.length) {
+      dia.classList.add("clicavel");
       dia.onclick = (e) => {
         ondaNoCard(dia, e);
         abrirModal(d);
@@ -86,6 +194,8 @@ function renderCalendario() {
     fragmento.appendChild(dia);
   }
   cal.appendChild(fragmento);
+  colunasDesenhadas = colunas;
+  atualizarLegendaPeriodos();
 }
 
 function tipoDoEvento(e) {
@@ -103,7 +213,13 @@ function ondaNoCard(card, e) {
   const y = e && e.clientY ? e.clientY - r.top : r.height / 2;
   onda.style.left = x + "px";
   onda.style.top = y + "px";
-  card.appendChild(onda);
+  let recorte = card.querySelector(".recorte");
+  if (!recorte) {
+    recorte = document.createElement("span");
+    recorte.className = "recorte";
+    card.appendChild(recorte);
+  }
+  recorte.appendChild(onda);
   onda.addEventListener("animationend", () => onda.remove());
 }
 
@@ -390,6 +506,24 @@ function abrirModal(dia) {
 
   const lista = document.getElementById("modal-eventos");
   lista.innerHTML = "";
+  let i = 0; // ordem da animação de entrada
+
+  // períodos (com a posição no período) aparecem primeiro
+  periodosDoDiaAtual(dia).forEach((p) => {
+    const n = diaDoAno(estacaoAtual, dia);
+    const li = document.createElement("li");
+    li.className = "item periodo";
+    li.style.setProperty("--cor", p.cor);
+    li.style.setProperty("--i", i++);
+    const posicao = ((n - p.ini + DIAS_NO_ANO) % DIAS_NO_ANO) + 1;
+    li.textContent = `${p.nome} · dia ${posicao} de ${duracaoDoPeriodo(p)}`;
+    if (p.descricao) {
+      const desc = document.createElement("small");
+      desc.textContent = p.descricao;
+      li.appendChild(desc);
+    }
+    lista.appendChild(li);
+  });
 
   // definidores → comemorativos → únicos, com separador entre os grupos
   const grupos = [
@@ -398,9 +532,8 @@ function abrirModal(dia) {
     ["unico", eventosDoDia.filter((e) => !e.comemorativa && !e.definidor)],
   ].filter(([, evs]) => evs.length);
 
-  let i = 0;
   grupos.forEach(([tipo, evs], g) => {
-    if (g > 0) {
+    if (g > 0 || i > 0) {
       const sep = document.createElement("li");
       sep.className = "separador";
       sep.setAttribute("aria-hidden", "true");

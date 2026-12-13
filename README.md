@@ -50,6 +50,7 @@ js/app.js             Lógica: monta o calendário, fases da lua, linha do tempo
 data/config.js        Ano e estação em que o site abre, limites de ano e referência da lua
 data/eventos-fixos.js Feriados anuais e eventos definidores (história do mundo)
 data/campanha.js      Eventos das sessões da campanha (únicos)
+data/periodos.js      Períodos de vários dias (plantio, colheita...)
 data/eventos.js       Junta as duas listas acima no array `eventos` usado pelo app
 scripts/              Validador dos eventos (roda no GitHub Actions)
 assets/               Mapa de fundo (AedrimMap.webp) e ícones das fases da lua
@@ -57,7 +58,7 @@ assets/               Mapa de fundo (AedrimMap.webp) e ícones das fases da lua
 ```
 
 Os scripts são carregados nesta ordem no `index.html`, e ela importa:
-`config → eventos-fixos → campanha → eventos → app`.
+`config → eventos-fixos → campanha → periodos → eventos → app`.
 
 ---
 
@@ -79,6 +80,25 @@ Cada evento é um objeto nas listas de `data/`:
 ```
 
 Para avançar o "presente" da campanha, mude `anoAtual`, `estacaoAtual` e `anoMaximo` em `data/config.js`. Não é preciso mexer em nenhum outro arquivo.
+
+### Períodos (plantio, colheita, festivais de vários dias)
+
+Um período pinta todos os dias que ele cobre com a cor dele e coloca uma faixa no topo dos quadrados, ligando o primeiro ao último dia. Os períodos da estação aparecem na legenda (ⓘ), e o painel do dia mostra "dia X de N".
+
+- **Período do ano** (plantio, colheita...): adicione em `data/periodos.js`:
+
+  ```js
+  {
+    nome: "Plantio",
+    cor: "#6fbf73",                          // cor no formato #rrggbb
+    inicio: { estacao: "Primavera", dia: 5 },
+    fim: { estacao: "Primavera", dia: 40 },  // pode terminar em outra estação
+    descricao: "Época de semear os campos.", // opcional
+    // desde: 4000, ate: 4900,               // opcional: só nesses anos
+  },
+  ```
+
+- **Festival com vários dias:** no próprio evento em `data/eventos-fixos.js`, acrescente `duracao` com o número de dias. Por exemplo, `duracao: 5` num festival do dia 40 marca do dia 40 ao 44.
 
 ### Conferência automática
 

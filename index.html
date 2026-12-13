@@ -11,10 +11,11 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
-    <!-- ⚡ Ordem importa: config → eventos-fixos → campanha → eventos → app -->
+    <!-- ⚡ Ordem importa: config → eventos-fixos → campanha → periodos → eventos → app -->
     <script src="data/config.js" defer></script>
     <script src="data/eventos-fixos.js" defer></script>
     <script src="data/campanha.js" defer></script>
+    <script src="data/periodos.js" defer></script>
     <script src="data/eventos.js" defer></script>
     <script src="js/app.js" defer></script>
 </head>
@@ -130,7 +131,10 @@
             <li><span class="evento comemorativo"></span> Evento Comemorativo (anual)</li>
             <li><span class="evento unico"></span> Evento Único (ano específico)</li>
             <li><span class="lua-legenda"></span> Fase da Lua (7 dias cada)</li>
+            <!-- períodos visíveis na estação atual (preenchido pelo JS) -->
+            <li class="legenda-titulo" id="legenda-periodos-titulo" hidden>Períodos nesta estação</li>
           </ul>
+          <ul id="legenda-periodos"></ul>
         </div>
 
 
