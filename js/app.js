@@ -82,7 +82,6 @@ function periodosDoDiaAtual(dia) {
 function desenharPeriodos(dia, d, periodosDoDia, colunas) {
   if (!periodosDoDia.length) return;
   dia.classList.add("tem-periodo");
-  dia.style.setProperty("--cor-periodo", periodosDoDia[0].cor);
   const n = diaDoAno(estacaoAtual, d);
   const coluna = (d - 1) % colunas; // 10 colunas no computador, menos no celular
   periodosDoDia.slice(0, 3).forEach((p, i) => {

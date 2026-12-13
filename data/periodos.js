@@ -1,7 +1,7 @@
 // data/periodos.js
 // Períodos com vários dias seguidos (plantio, colheita, estações de caça...).
-// No calendário, cada dia do período fica pintado na cor dele, com uma faixa
-// no topo ligando os quadrados do primeiro ao último dia. O primeiro dia
+// No calendário, cada período é uma linha na cor dele no topo dos quadrados,
+// ligando o primeiro ao último dia (o quadrado não é pintado). O primeiro dia
 // ganha também o marcador de período (um traço na cor), como os de evento.
 //
 // Festivais com mais de um dia NÃO entram aqui: basta colocar "duracao"

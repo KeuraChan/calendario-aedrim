@@ -83,7 +83,7 @@ Para avançar o "presente" da campanha, mude `anoAtual`, `estacaoAtual` e `anoMa
 
 ### Períodos (plantio, colheita, festivais de vários dias)
 
-Um período pinta todos os dias que ele cobre com a cor dele e coloca uma faixa no topo dos quadrados, ligando o primeiro ao último dia. O primeiro dia ganha também o marcador de período (um traço na cor dele), no mesmo padrão dos marcadores de evento. Os períodos da estação aparecem na legenda (ⓘ), e o painel do dia mostra "dia X de N".
+Um período aparece como uma linha suave na cor dele no topo dos quadrados, ligando o primeiro ao último dia (o quadrado em si não é pintado). O primeiro dia ganha também o marcador de período (um traço na cor dele), no mesmo padrão dos marcadores de evento. Os períodos da estação aparecem na legenda (ⓘ), e o painel do dia mostra "dia X de N".
 
 - **Período do ano** (plantio, colheita...): adicione em `data/periodos.js`:
 

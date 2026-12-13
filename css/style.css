@@ -588,18 +588,7 @@ main {
     transition-duration: 0.08s;
 }
 
-/* ---- Períodos: quadrado tingido + faixa no topo ligando os dias ---- */
-.dia.tem-periodo {
-    border-color: color-mix(in srgb, var(--cor-periodo) 45%, transparent);
-    background: linear-gradient(160deg,
-        color-mix(in srgb, var(--cor-periodo) 26%, #1d1d21) 0%,
-        color-mix(in srgb, var(--cor-periodo) 12%, #17171a) 100%);
-}
-
-/* dia com evento + período: a cor do evento continua na borda */
-.dia.tem-periodo.tem-definidor { border-color: rgba(245, 66, 66, 0.6); }
-.dia.tem-periodo.tem-comemorativo { border-color: rgba(233, 185, 73, 0.6); }
-
+/* ---- Períodos: só uma linha no topo ligando os dias (o quadrado não é pintado) ---- */
 .faixa {
     position: absolute;
     top: calc(-1px + var(--nivel, 0) * 5px);
@@ -607,8 +596,8 @@ main {
     left: calc(var(--gap, 6px) / -2 - 2px);
     right: calc(var(--gap, 6px) / -2 - 2px);
     height: 4px;
-    background: var(--cor);
-    box-shadow: 0 0 6px color-mix(in srgb, var(--cor) 55%, transparent);
+    /* cor suavizada misturando com o fundo (opaca, para as emendas entre dias não ficarem mais fortes) */
+    background: color-mix(in srgb, var(--cor) 55%, #1c1c20);
     pointer-events: none;
 }
 
