@@ -83,18 +83,31 @@ Para avançar o "presente" da campanha, mude `anoAtual`, `estacaoAtual` e `anoMa
 
 ### Períodos (plantio, colheita, festivais de vários dias)
 
-Um período pinta todos os dias que ele cobre com a cor dele e coloca uma faixa no topo dos quadrados, ligando o primeiro ao último dia. Os períodos da estação aparecem na legenda (ⓘ), e o painel do dia mostra "dia X de N".
+Um período pinta todos os dias que ele cobre com a cor dele e coloca uma faixa no topo dos quadrados, ligando o primeiro ao último dia. O primeiro dia ganha também o marcador de período (um traço na cor dele), no mesmo padrão dos marcadores de evento. Os períodos da estação aparecem na legenda (ⓘ), e o painel do dia mostra "dia X de N".
 
 - **Período do ano** (plantio, colheita...): adicione em `data/periodos.js`:
 
   ```js
   {
-    nome: "Plantio",
+    nome: "Época de plantio",
     cor: "#6fbf73",                          // cor no formato #rrggbb
     inicio: { estacao: "Primavera", dia: 5 },
     fim: { estacao: "Primavera", dia: 40 },  // pode terminar em outra estação
     descricao: "Época de semear os campos.", // opcional
     // desde: 4000, ate: 4900,               // opcional: só nesses anos
+  },
+  ```
+
+- **Período que acontece várias vezes no ano** (como as colheitas): troque `inicio`/`fim` por uma lista `intervalos`, cada um com seu `inicio`, `fim` e, se quiser, sua `descricao`:
+
+  ```js
+  {
+    nome: "Colheita",
+    cor: "#e07b39",
+    intervalos: [
+      { inicio: { estacao: "Verão", dia: 15 }, fim: { estacao: "Verão", dia: 25 }, descricao: "Corte do feno." },
+      { inicio: { estacao: "Verão", dia: 70 }, fim: { estacao: "Outono", dia: 10 }, descricao: "Colheita dos grãos." },
+    ],
   },
   ```
 

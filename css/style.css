@@ -602,7 +602,7 @@ main {
 
 .faixa {
     position: absolute;
-    top: calc(-1px + var(--nivel, 0) * 6px);
+    top: calc(-1px + var(--nivel, 0) * 5px);
     /* passa metade do espaço (+2px de sobra) para cada lado: com o vizinho, a faixa fica contínua */
     left: calc(var(--gap, 6px) / -2 - 2px);
     right: calc(var(--gap, 6px) / -2 - 2px);
@@ -614,16 +614,9 @@ main {
 
 .faixa.borda-esq { left: -1px; }
 .faixa.borda-dir { right: -1px; }
-.faixa.comeca { left: 6px; border-top-left-radius: 3px; border-bottom-left-radius: 3px; }
-.faixa.termina { right: 6px; border-top-right-radius: 3px; border-bottom-right-radius: 3px; }
-
-.faixa-legenda {
-    width: 18px;
-    height: 6px;
-    flex: none;
-    border-radius: 3px;
-    background: var(--cor);
-}
+/* primeiro e último dia: a faixa vai até a borda do quadrado e acompanha o canto arredondado */
+.faixa.comeca { left: -1px; border-top-left-radius: 8px; }
+.faixa.termina { right: -1px; border-top-right-radius: 8px; }
 
 #legenda .legenda-titulo {
     margin-top: 12px;
@@ -738,6 +731,16 @@ main {
     background: var(--azul);
     border-radius: 50%;
     box-shadow: 0 0 5px rgba(106, 167, 224, 0.7);
+}
+
+/* traço na cor do período (mesma linha usada na faixa do topo do dia) */
+.evento.periodo {
+    width: 14px;
+    height: 4px;
+    margin-block: 2.5px;
+    border-radius: 2px;
+    background: var(--cor, var(--ouro));
+    box-shadow: 0 0 5px color-mix(in srgb, var(--cor, var(--ouro)) 70%, transparent);
 }
 
 /* ======== MODAL DO DIA ======== */

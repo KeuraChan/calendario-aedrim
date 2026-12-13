@@ -36,15 +36,18 @@ const COR_FESTIVAL = "#e9b949";
 
 // Junta os períodos de data/periodos.js com os festivais que têm "duracao"
 const todosPeriodos = [
-  ...(typeof periodos !== "undefined" ? periodos : []).map((p) => ({
-    nome: p.nome,
-    cor: p.cor,
-    descricao: p.descricao,
-    ini: diaDoAno(p.inicio.estacao, p.inicio.dia),
-    fim: diaDoAno(p.fim.estacao, p.fim.dia),
-    desde: p.desde,
-    ate: p.ate,
-  })),
+  // um período pode ter vários intervalos no ano (ex.: mais de uma colheita)
+  ...(typeof periodos !== "undefined" ? periodos : []).flatMap((p) =>
+    (p.intervalos || [{ inicio: p.inicio, fim: p.fim }]).map((t) => ({
+      nome: p.nome,
+      cor: p.cor,
+      descricao: t.descricao || p.descricao,
+      ini: diaDoAno(t.inicio.estacao, t.inicio.dia),
+      fim: diaDoAno(t.fim.estacao, t.fim.dia),
+      desde: p.desde,
+      ate: p.ate,
+    }))
+  ),
   ...eventos
     .filter((e) => e.duracao > 1)
     .map((e) => {
@@ -108,7 +111,7 @@ function atualizarLegendaPeriodos() {
   vistos.forEach((p) => {
     const li = document.createElement("li");
     const cor = document.createElement("span");
-    cor.className = "faixa-legenda";
+    cor.className = "evento periodo";
     cor.style.setProperty("--cor", p.cor);
     li.append(cor, document.createTextNode(p.nome));
     lista.appendChild(li);
@@ -175,6 +178,26 @@ function renderCalendario() {
       });
 
       dia.appendChild(containerMarcadores);
+    }
+
+    // Marcador de período (traço na cor dele), no mesmo padrão dos marcadores de evento.
+    // Aparece no primeiro dia de cada período, para não repetir em todos os dias.
+    const n = diaDoAno(estacaoAtual, d);
+    const inicios = periodosDoDia.filter((p) => p.ini === n || d === 1);
+    if (inicios.length) {
+      let cont = dia.querySelector(".marcadores");
+      if (!cont) {
+        cont = document.createElement("div");
+        cont.className = "marcadores";
+        dia.appendChild(cont);
+      }
+      inicios.forEach((p) => {
+        const marcador = document.createElement("span");
+        marcador.className = "evento periodo";
+        marcador.style.setProperty("--cor", p.cor);
+        marcador.title = p.nome;
+        cont.appendChild(marcador);
+      });
     }
 
     // Clique: animação de onda + abre o modal com os eventos e períodos do dia

@@ -69,16 +69,23 @@ function conferirLista(nome, lista) {
 conferirLista("eventosFixos", dados.eventosFixos);
 conferirLista("eventosCampanha", dados.eventosCampanha);
 // Períodos (data/periodos.js)
-const camposPeriodo = new Set(["nome", "cor", "inicio", "fim", "desde", "ate", "descricao"]);
+const camposPeriodo = new Set(["nome", "cor", "inicio", "fim", "intervalos", "desde", "ate", "descricao"]);
 (Array.isArray(dados.periodos) ? dados.periodos : (erros.push("data/periodos.js: periodos não é uma lista"), [])).forEach((p, i) => {
   const onde = `periodos[${i}]${p && p.nome ? ` (${p.nome})` : ""}`;
   if (!p || typeof p.nome !== "string" || !p.nome.trim()) erros.push(`${onde}: "nome" vazio`);
   if (!p || !/^#[0-9a-fA-F]{6}$/.test(p.cor)) erros.push(`${onde}: "cor" precisa ser no formato #rrggbb`);
-  for (const lado of ["inicio", "fim"]) {
-    const d = p && p[lado];
-    if (!d || typeof d !== "object") erros.push(`${onde}: falta "${lado}" ({ estacao, dia })`);
-    else conferirData(`${onde} ${lado}`, dados.anoAtual, d.estacao, d.dia);
-  }
+  // ou inicio/fim direto, ou uma lista "intervalos" com vários { inicio, fim }
+  const intervalos = p && Array.isArray(p.intervalos) ? p.intervalos : [p || {}];
+  if (p && p.intervalos !== undefined && (!Array.isArray(p.intervalos) || !p.intervalos.length))
+    erros.push(`${onde}: "intervalos" precisa ser uma lista com pelo menos um { inicio, fim }`);
+  intervalos.forEach((t, j) => {
+    for (const lado of ["inicio", "fim"]) {
+      const d = t && t[lado];
+      const qual = p && p.intervalos ? `intervalos[${j}].${lado}` : lado;
+      if (!d || typeof d !== "object") erros.push(`${onde}: falta "${qual}" ({ estacao, dia })`);
+      else conferirData(`${onde} ${qual}`, dados.anoAtual, d.estacao, d.dia);
+    }
+  });
   for (const lado of ["desde", "ate"])
     if (p && p[lado] !== undefined && !Number.isInteger(p[lado])) erros.push(`${onde}: "${lado}" precisa ser um ano inteiro`);
   for (const campo of Object.keys(p || {}))
