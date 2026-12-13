@@ -729,6 +729,9 @@ document.getElementById("fechar").addEventListener("click", fecharModal);
 const toggleMenu = document.getElementById("toggle-menu");
 const menuModal = document.getElementById("menu-definidores");
 
+// o botão compacto da barra fixa abre a mesma linha do tempo
+document.querySelector(".barra-tl").addEventListener("click", () => toggleMenu.click());
+
 toggleMenu.addEventListener("click", () => {
   abrirOverlay(menuModal);
   prepararTimeline();

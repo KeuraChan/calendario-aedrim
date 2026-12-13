@@ -408,7 +408,8 @@ main {
 
 /* logo e filtros da barra fixa: escondidos até a busca grudar no topo */
 .barra-logo,
-.barra-filtros {
+.barra-filtros,
+.barra-tl {
     display: none;
 }
 
@@ -423,11 +424,12 @@ main {
     flex-wrap: wrap;
     align-items: center;
     gap: 8px 10px;
-    max-width: 720px;
+    max-width: 860px;
 }
 
 #busca-container.fixa .barra-logo,
-#busca-container.fixa .barra-filtros {
+#busca-container.fixa .barra-filtros,
+#busca-container.fixa .barra-tl {
     display: flex;
     align-items: center;
     animation: aparecer-barra 0.3s var(--suave) both;
@@ -492,6 +494,49 @@ main {
     border-color: var(--carmesim);
     box-shadow: 0 0 0 3px rgba(245, 66, 66, 0.25);
     outline: none;
+}
+
+/* botão da linha do tempo na barra fixa (abre o mesmo menu do botão grande) */
+.barra-tl {
+    gap: 8px;
+    padding: 8px 14px 8px 11px;
+    font-family: var(--fonte-titulo);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--texto);
+    background: linear-gradient(180deg, #26262b, #18181b);
+    border: 1px solid rgba(245, 66, 66, 0.45);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.barra-tl:hover,
+.barra-tl:focus-visible {
+    border-color: var(--carmesim);
+    box-shadow: 0 0 12px 1px var(--brilho);
+    outline: none;
+}
+
+.barra-tl .icone-tl {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+    color: var(--carmesim-claro);
+}
+
+/* telas médias e celular: só o ícone */
+@media (max-width: 1199px) {
+    .barra-tl span {
+        display: none;
+    }
+
+    .barra-tl {
+        padding: 8px 10px;
+    }
 }
 
 @keyframes aparecer-barra {
@@ -1325,6 +1370,7 @@ main {
     /* barra fixa no celular: logo e filtros em cima, busca embaixo */
     #busca-container.fixa .busca-campo {
         flex-basis: 100%;
+        order: 1; /* busca na linha de baixo; logo, filtros e linha do tempo em cima */
     }
 
     .barra-filtros select,
