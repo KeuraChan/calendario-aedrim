@@ -770,7 +770,7 @@ document.addEventListener("keydown", (e) => {
   if (!tela) return;
 
   const TEMPO_MINIMO = 1200; // ms na tela, para a animação não "piscar" em conexões rápidas
-  const TEMPO_MAXIMO = 7000; // abre mesmo se algo demorar demais (ex.: fonte sem internet)
+  const TEMPO_MAXIMO = 5000; // abre mesmo se algo demorar demais (ex.: internet lenta, fonte sem internet)
   const DURACAO_ABRIR = 2100; // igual à transição mais longa das nuvens no CSS
   const INICIO_ZOOM = 1500; // ms depois de abrir: o continente fica à vista e então aproxima
   const INICIO_CALENDARIO = 2000; // ms depois de abrir: o calendário começa a descer
@@ -804,6 +804,29 @@ document.addEventListener("keydown", (e) => {
   });
 
   tela.addEventListener("click", abrir); // clique pula a espera
+})();
+
+// ==== MAPA NÍTIDO DO FUNDO ====
+// Só começa a baixar depois que a página carregou (não disputa a internet com o
+// resto do site). Telas comuns recebem a versão média (2560 px, ~850 KB); telas
+// muito grandes/nítidas, a original. Quem pediu "economia de dados" fica na prévia.
+(function mapaNitido() {
+  const camada = document.getElementById("mapa-hd");
+  if (!camada) return;
+  const conexao = navigator.connection || {};
+  if (conexao.saveData || /(^|-)2g$/.test(conexao.effectiveType || "")) return;
+  const largura = Math.max(screen.width, screen.height) * (window.devicePixelRatio || 1);
+  const arquivo = largura > 2800 ? "assets/AedrimMap.webp" : "assets/AedrimMap-media.webp";
+  const baixar = () => {
+    const img = new Image();
+    img.onload = () => {
+      camada.style.backgroundImage = `url("${img.src}")`;
+      requestAnimationFrame(() => camada.classList.add("pronto"));
+    };
+    img.src = arquivo;
+  };
+  if (document.readyState === "complete") baixar();
+  else window.addEventListener("load", baixar, { once: true });
 })();
 
 document.addEventListener("DOMContentLoaded", () => {

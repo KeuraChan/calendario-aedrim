@@ -53,7 +53,7 @@ data/campanha.js      Eventos das sessões da campanha (únicos)
 data/periodos.js      Períodos de vários dias (plantio, colheita...)
 data/eventos.js       Junta as duas listas acima no array `eventos` usado pelo app
 scripts/              Validador dos eventos (roda no GitHub Actions)
-assets/               Mapa de fundo (AedrimMap.webp) e ícones das fases da lua
+assets/               Mapa de fundo (AedrimMap.webp original, -media 2560 px e -previa leve) e ícones das fases da lua
 .github/workflows/    Workflow de deploy no GitHub Pages
 ```
 
