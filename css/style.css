@@ -67,9 +67,15 @@ body::after {
    Ambas terminam levemente aproximadas (o zoom da abertura parte de scale 1). */
 body::before,
 #mapa-hd {
-    background: url("../assets/AedrimMap-previa.webp") center / cover;
-    transform: scale(1.12);
-    transition: transform 2.6s cubic-bezier(0.45, 0, 0.2, 1), opacity 0.8s ease;
+    /* Ponto de foco do zoom: norte do continente, perto das montanhas dos
+       Sussurros (76% da largura, 22% da altura do mapa). Usar o mesmo valor
+       em background-position e transform-origin mantém esse ponto sempre na
+       tela, no computador e no celular em pé. */
+    --foco-mapa: 76% 22%;
+    background: url("../assets/AedrimMap-previa.webp") var(--foco-mapa) / cover;
+    transform-origin: var(--foco-mapa);
+    transform: scale(1.5);
+    transition: transform 3s cubic-bezier(0.45, 0, 0.2, 1), opacity 0.8s ease;
 }
 
 #mapa-hd {
@@ -1333,7 +1339,7 @@ main {
 /* ======== MENOS MOVIMENTO ======== */
 @media (prefers-reduced-motion: reduce) {
     body.intro::before,
-    body.intro #mapa-hd { transform: scale(1.12); }
+    body.intro #mapa-hd { transform: scale(1.5); }
     body.intro::after { opacity: 1; }
 
     *,
