@@ -772,6 +772,8 @@ document.addEventListener("keydown", (e) => {
   const TEMPO_MINIMO = 1200; // ms na tela, para a animação não "piscar" em conexões rápidas
   const TEMPO_MAXIMO = 7000; // abre mesmo se algo demorar demais (ex.: fonte sem internet)
   const DURACAO_ABRIR = 2100; // igual à transição mais longa das nuvens no CSS
+  const INICIO_ZOOM = 1500; // ms depois de abrir: o continente fica à vista e então aproxima
+  const INICIO_CALENDARIO = 2000; // ms depois de abrir: o calendário começa a descer
   const reduzir = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const paginaCarregou = new Promise((ok) => {
@@ -786,7 +788,13 @@ document.addEventListener("keydown", (e) => {
     if (aberta) return;
     aberta = true;
     tela.classList.add("abrindo");
-    document.body.classList.remove("carregando"); // libera as animações do site
+    if (reduzir) {
+      document.body.classList.remove("intro", "carregando");
+    } else {
+      // nuvens abrem → continente visto de cima → zoom → calendário desce e entra em foco
+      setTimeout(() => document.body.classList.remove("intro"), INICIO_ZOOM);
+      setTimeout(() => document.body.classList.remove("carregando"), INICIO_CALENDARIO); // libera as animações do site
+    }
     setTimeout(() => tela.remove(), reduzir ? 350 : DURACAO_ABRIR);
   }
 

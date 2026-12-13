@@ -52,17 +52,49 @@ body {
    Fica numa camada fixa própria em vez de "background-attachment: fixed",
    que obriga o navegador a redesenhar o mapa a cada rolagem (pesado no
    celular e ignorado no iPhone). Assim o fundo fica parado em todo aparelho. */
-body::before {
+body::before,
+body::after {
     content: "";
     position: fixed;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background-image:
-        radial-gradient(ellipse at center, rgba(18, 18, 20, 0.35) 0%, rgba(18, 18, 20, 0.85) 70%, rgba(40, 8, 8, 0.95) 100%),
-        url("../assets/AedrimMap.webp");
-    background-size: cover;
-    background-position: center;
+}
+
+/* o mapa: termina levemente aproximado (o zoom da abertura parte de scale 1) */
+body::before {
+    background: url("../assets/AedrimMap.webp") center / cover;
+    transform: scale(1.12);
+    transition: transform 2.6s cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+/* o escurecimento por cima do mapa */
+body::after {
+    background: radial-gradient(ellipse at center, rgba(18, 18, 20, 0.35) 0%, rgba(18, 18, 20, 0.85) 70%, rgba(40, 8, 8, 0.95) 100%);
+    transition: opacity 2.2s ease 0.3s;
+}
+
+/* ---- Abertura: quando as nuvens se abrem, o continente aparece claro, visto de
+   cima; ao sair a classe "intro", o mapa aproxima, escurece e o calendário desce
+   entrando em foco. Só transform, opacity e filter: tudo na placa de vídeo. ---- */
+body.intro::before {
+    transform: scale(1);
+}
+
+body.intro::after {
+    opacity: 0.15;
+}
+
+.marca,
+#container {
+    transition: transform 1.3s cubic-bezier(0.22, 1, 0.36, 1), filter 1.1s ease, opacity 0.9s ease;
+}
+
+body.intro .marca,
+body.intro #container {
+    opacity: 0;
+    transform: translateY(-70px) scale(0.97);
+    filter: blur(10px);
 }
 
 #container {
@@ -1282,6 +1314,9 @@ main {
 
 /* ======== MENOS MOVIMENTO ======== */
 @media (prefers-reduced-motion: reduce) {
+    body.intro::before { transform: scale(1.12); }
+    body.intro::after { opacity: 1; }
+
     *,
     *::before,
     *::after {
@@ -1474,7 +1509,8 @@ main {
 /* ======== TELA DE ABERTURA: NUVENS SE ABRINDO ======== */
 /* Enquanto carrega: sem rolagem e com as animações do site pausadas,
    para elas acontecerem quando as nuvens se abrirem. */
-body.carregando {
+body.carregando,
+body.intro {
     overflow: hidden;
 }
 
