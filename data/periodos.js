@@ -23,10 +23,16 @@
 const periodos = [
   // ⚠ Datas de EXEMPLO: ajuste para as datas reais de Aedrim.
   {
+    // Cada plantio combina com uma colheita abaixo:
+    //   primavera -> grãos no fim do verão | verão -> hortaliças no outono
+    //   outono (trigo e centeio de inverno) -> grãos no verão seguinte
     nome: "Época de plantio",
     cor: "#6fbf73",
-    inicio: { estacao: "Primavera", dia: 5 },
-    fim: { estacao: "Primavera", dia: 40 },
+    intervalos: [
+      { inicio: { estacao: "Primavera", dia: 5 }, fim: { estacao: "Primavera", dia: 40 }, descricao: "Semeadura de primavera: cevada, aveia e legumes." },
+      { inicio: { estacao: "Verão", dia: 28 }, fim: { estacao: "Verão", dia: 38 }, descricao: "Segundo plantio: hortaliças e nabos para o outono." },
+      { inicio: { estacao: "Outono", dia: 55 }, fim: { estacao: "Outono", dia: 80 }, descricao: "Semeadura de outono: trigo e centeio de inverno." },
+    ],
   },
   {
     nome: "Colheita",
@@ -34,7 +40,7 @@ const periodos = [
     intervalos: [
       { inicio: { estacao: "Verão", dia: 15 }, fim: { estacao: "Verão", dia: 25 }, descricao: "Corte do feno." },
       { inicio: { estacao: "Verão", dia: 70 }, fim: { estacao: "Outono", dia: 10 }, descricao: "Colheita dos grãos." },
-      { inicio: { estacao: "Outono", dia: 35 }, fim: { estacao: "Outono", dia: 50 }, descricao: "Colheita das frutas e uvas." },
+      { inicio: { estacao: "Outono", dia: 35 }, fim: { estacao: "Outono", dia: 50 }, descricao: "Colheita das frutas, uvas e hortaliças." },
     ],
   },
 ];
