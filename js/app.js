@@ -792,6 +792,7 @@ document.addEventListener("keydown", (e) => {
       document.body.classList.remove("intro", "carregando");
     } else {
       // nuvens abrem → continente visto de cima → zoom → calendário desce e entra em foco
+      document.body.classList.add("descida"); // o topo desce junto, já visível (ver css)
       setTimeout(() => document.body.classList.remove("intro"), INICIO_ZOOM);
       setTimeout(() => document.body.classList.remove("carregando"), INICIO_CALENDARIO); // libera as animações do site
     }

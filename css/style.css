@@ -1546,6 +1546,15 @@ body.carregando #container * {
     animation-play-state: paused;
 }
 
+/* Na descida da abertura, o topo (logo, linha do tempo, filtros e busca) já vem
+   junto com o calendário, em vez de esperar a própria animação de entrada. */
+body.descida .marca,
+body.descida #toggle-menu,
+body.descida #navegacao,
+body.descida #busca-container {
+    animation: none;
+}
+
 #abertura {
     --nuvem-1: #1d1a22; /* fundo (mais escura) */
     --nuvem-2: #2b2731;
