@@ -21,16 +21,17 @@
 //              cada intervalo)
 
 const periodos = [
-  // ⚠ Datas de EXEMPLO: ajuste para as datas reais de Aedrim.
   {
-    // Cada plantio combina com uma colheita abaixo:
-    //   primavera -> grãos no fim do verão | verão -> hortaliças no outono
-    //   outono (trigo e centeio de inverno) -> grãos no verão seguinte
+    // O calendário agrícola gira em torno do Festival das Colheitas (Verão 40):
+    // a colheita dos grãos termina na véspera e o segundo plantio começa logo depois.
+    //   plantio de primavera -> colheita dos grãos (Verão 15-39) -> festival
+    //   plantio de verão (hortaliças) -> colheita de outono
+    //   plantio de outono (trigo e centeio de inverno) -> grãos do verão seguinte
     nome: "Época de plantio",
     cor: "#6fbf73",
     intervalos: [
-      { inicio: { estacao: "Primavera", dia: 5 }, fim: { estacao: "Primavera", dia: 40 }, descricao: "Semeadura de primavera: cevada, aveia e legumes." },
-      { inicio: { estacao: "Verão", dia: 28 }, fim: { estacao: "Verão", dia: 38 }, descricao: "Segundo plantio: hortaliças e nabos para o outono." },
+      { inicio: { estacao: "Primavera", dia: 1 }, fim: { estacao: "Primavera", dia: 30 }, descricao: "Semeadura de primavera: cevada, aveia, trigo de primavera e legumes." },
+      { inicio: { estacao: "Verão", dia: 46 }, fim: { estacao: "Verão", dia: 56 }, descricao: "Segundo plantio, logo após o Festival das Colheitas: hortaliças e nabos para o outono." },
       { inicio: { estacao: "Outono", dia: 55 }, fim: { estacao: "Outono", dia: 80 }, descricao: "Semeadura de outono: trigo e centeio de inverno." },
     ],
   },
@@ -38,9 +39,9 @@ const periodos = [
     nome: "Colheita",
     cor: "#e07b39",
     intervalos: [
-      { inicio: { estacao: "Verão", dia: 15 }, fim: { estacao: "Verão", dia: 25 }, descricao: "Corte do feno." },
-      { inicio: { estacao: "Verão", dia: 70 }, fim: { estacao: "Outono", dia: 10 }, descricao: "Colheita dos grãos." },
-      { inicio: { estacao: "Outono", dia: 35 }, fim: { estacao: "Outono", dia: 50 }, descricao: "Colheita das frutas, uvas e hortaliças." },
+      { inicio: { estacao: "Primavera", dia: 70 }, fim: { estacao: "Primavera", dia: 85 }, descricao: "Corte do feno." },
+      { inicio: { estacao: "Verão", dia: 15 }, fim: { estacao: "Verão", dia: 39 }, descricao: "Colheita dos grãos, encerrada na véspera do Festival das Colheitas." },
+      { inicio: { estacao: "Outono", dia: 25 }, fim: { estacao: "Outono", dia: 50 }, descricao: "Colheita das frutas, uvas e hortaliças." },
     ],
   },
 ];
