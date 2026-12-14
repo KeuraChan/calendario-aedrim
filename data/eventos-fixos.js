@@ -401,7 +401,7 @@ const eventosFixos = [
   { ano: 3395, estacao: "Primavera", dia: 36, eventos: ["11º Reinado Élfico"], comemorativa: false, definidor: true },
   { ano: 3457, estacao: "Primavera", dia: 20, eventos: ["Quinta Filha de Morgana"], comemorativa: false, definidor: true },
   { ano: 3695, estacao: "Inverno", dia: 14, eventos: ["12º Reinado Élfico"], comemorativa: false, definidor: true },
-  { ano: 3707, estacao: "Verão", dia: 40, eventos: ["Abertura do Castelo das 9 Escolas em Akarajan"], comemorativa: false, definidor: true },
+  { ano: 3707, estacao: "Verão", dia: 40, eventos: ["Abertura do Castelo das 8 Escolas em Akarajan"], comemorativa: false, definidor: true },
   { ano: 3995, estacao: "Primavera", dia: 88, eventos: ["13º Reinado Élfico"], comemorativa: false, definidor: true },
   { ano: 4020, estacao: "Inverno", dia: 29, eventos: ["Uma cidade surge do Forte do Dragão Dormente"], comemorativa: false, definidor: true },
   {	ano: 4144, estacao: "Inverno", dia: 4, eventos: ["Um grupo de aventureiros chega a Laatarken enfrentando e derrotando o Lich Raz'kal após ele terminar o ritual."], comemorativa: false, definidor: true },
