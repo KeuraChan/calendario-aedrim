@@ -52,6 +52,8 @@ data/eventos-fixos.js Feriados anuais e eventos definidores (história do mundo)
 data/campanha.js      Eventos das sessões da campanha (únicos)
 data/periodos.js      Períodos de vários dias (plantio, colheita...)
 data/eventos.js       Junta as duas listas acima no array `eventos` usado pelo app
+Editor de Eventos.bat Abre o editor de eventos no Windows
+ferramentas/          Código do editor de eventos (Python)
 scripts/              Validador dos eventos (roda no GitHub Actions)
 assets/               Mapa de fundo (AedrimMap.webp original, -media 2560 px e -previa leve) e ícones das fases da lua
 .github/workflows/    Workflow de deploy no GitHub Pages
@@ -63,6 +65,18 @@ Os scripts são carregados nesta ordem no `index.html`, e ela importa:
 ---
 
 ## Como adicionar eventos
+
+### Pelo editor (recomendado)
+
+Dê dois cliques em **`Editor de Eventos.bat`**. É uma janela com menu para adicionar, ver, editar e excluir eventos, e para receber e enviar as mudanças ao GitHub. Precisa do [Python](https://www.python.org/downloads/) e do [Git](https://git-scm.com/downloads) instalados, e de uma pasta baixada com `git clone` (se não for, o editor se oferece para baixar uma).
+
+- **Adicionar evento:** escolha a data, marque se é definidor ou feriado e escreva os acontecimentos, um por parágrafo. Se o dia já tem um registro do mesmo tipo, o texto é acrescentado a ele; se não tem, o editor cria o registro no arquivo certo e em ordem de data.
+- **Receber (pull) / Enviar (push):** trabalham sempre no branch `desenvolvimento` e só mexem nos arquivos de eventos e no `config.js`. O editor também recebe as novidades ao abrir.
+- **Publicar no site:** abre no GitHub a página do pull request de `desenvolvimento` para `main`.
+
+O código fica em `ferramentas/editor-eventos/`. Testes: `python ferramentas/editor-eventos/testes.py`.
+
+### Direto no arquivo
 
 Cada evento é um objeto nas listas de `data/`:
 
