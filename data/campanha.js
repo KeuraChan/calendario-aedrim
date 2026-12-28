@@ -97,6 +97,17 @@ const eventosCampanha = [
     ],
     comemorativa: false,
   },
+  {
+    ano: 4890,
+    estacao: "Outono",
+    dia: 23,
+    eventos: [
+      "Um constructo de ferro desperta em meio à uma floresta no sul de Yukovia. Em meio à uma queimada pelo que aparenta ser um grupo tentando queimar uma floresta.",
+      "O constructo Tetsu desperta e salva pequenos animais que tentam fugir das chamas incapacitando um dos membros que o atacou.",
+      "O constructo Tetsu decide ajudar o que descobriu ser o Santuário da Raposa, um círculo druídico dedicado à espíritos da região. Ajudando a \"velha gralha\" libertando um Mártir e um ovo retornando para o santuário em seguida sendo chamado de \"Coelho\".",
+    ],
+    comemorativa: false,
+  },
 	{
     ano: 4890,
     estacao: "Primavera",
