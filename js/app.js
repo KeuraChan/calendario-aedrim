@@ -590,8 +590,10 @@ document.getElementById("busca").addEventListener("input", (e) => {
     ev.eventos.some(txt => txt.toLowerCase().includes(termo))
   );
 
-  // ordena resultados por ano (mais novos primeiro)
-  encontrados.sort((a, b) => b.ano - a.ano);
+  // ordena do mais recente para o mais antigo: ano, depois estação, depois dia
+  encontrados.sort(
+    (a, b) => chaveTempo(b.ano, b.estacao) - chaveTempo(a.ano, a.estacao) || b.dia - a.dia
+  );
 
   encontrados.forEach(ev => {
   // pega apenas os textos que contêm o termo
