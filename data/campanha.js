@@ -1099,7 +1099,8 @@ const eventosCampanha = [
     "O nome de O Deus Réptil surge em sua mente, enquanto Rafaella e Apis conversam com a viúva Vilma sobre o estado da cidade, os clérigos e a preocupação dela com o prefeito após a chegada dos estranhos. Ela também comenta sobre o ferreiro e um de seus vizinhos.",
     "Reunidos em frente ao templo de Chanatae, Luthier, Apis e Rafaella planejam os próximos passos, avaliando a possibilidade de invadir a taverna durante a noite.",
     "Luthier e Rafaella entram no templo e encontram a sacerdotisa Misha Devi, que foge após ser questionada e ter seu quarto invadido, enquanto os monges locais atacam os aventureiros.",
-	"Com a demora de seus companheiros, Apis tenta invadir o templo de Chanatae, matando dois de seus zeladores e lobos no processo. Encontrando o velho Reni, dá a ele um pergaminho de levitação e o manda seguir seu caminho. É capturado após uma tentativa de invasão."
+	"Com a demora de seus companheiros, Apis tenta invadir o templo de Chanatae, matando dois de seus zeladores e lobos no processo. Encontrando o velho Reni, dá a ele um pergaminho de levitação e o manda seguir seu caminho. É capturado após uma tentativa de invasão.",
+	"Gwindach passa o dia pensando sobre os últimos eventos e as mortes que ocorreram nos ultimos tempos.",
   ],
   comemorativa: false
 },
@@ -1127,6 +1128,7 @@ const eventosCampanha = [
 	"Seguindo o caminho, Apis ajuda a guiá-los, encontrando mais Sinos da Morte pelo trajeto, junto do rastro que o grupo acredita ser do culto ao Deus Réptil.",
 	"Nesse caminho, iluminado pela luz conjurada por Rafaella, eles avistam um ogro e, sem pensar duas vezes, o destroem, não sobrando nada além de uma carcaça.",
 	"No percurso, enquanto procuravam um ponto seguro para descansar e buscavam suprimentos para o acampamento, eles são emboscados por zumbis antes de caírem no sono.",
+	"Gwindach sai em missão e retorna ao fim do dia recebendo 12po, 9pp, uma poção de cura como recompensa.",
   ],
   comemorativa: false
 },
