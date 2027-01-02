@@ -1144,6 +1144,16 @@ const eventosCampanha = [
   	],
   comemorativa: false	
 },
+  {
+    ano: 4900,
+    estacao: "Verão",
+    dia: 16,
+    eventos: [
+      "Gwindach saí em uma missão de caça, retornando no 26º dia do verão ao falhar em caçar uma harpia",
+    ],
+    comemorativa: false,
+    duracao: 10,
+  },
 {
   ano: 4900,
   estacao: "Verão",
