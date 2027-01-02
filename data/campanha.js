@@ -1149,10 +1149,9 @@ const eventosCampanha = [
     estacao: "Verão",
     dia: 16,
     eventos: [
-      "Gwindach saí em uma missão de caça, retornando no 26º dia do verão ao falhar em caçar uma harpia",
+      "Gwindach saí em uma missão de caça à uma harpia na região, retornando no 25º dia do verão ao falhar em caçar uma harpia",
     ],
     comemorativa: false,
-    duracao: 10,
   },
 {
   ano: 4900,
@@ -1274,6 +1273,7 @@ const eventosCampanha = [
 	"Luke Drakin do Carmesim Distorcido caminha e dorme sob as estrelas, vendo uma chuva de estrelas cadentes.",
 	"Durante a manhã Apis, Ceres, Rafaella, Llywillan, Dorian, Jack, Tilayra e Jean-Paul encontram um cavalo chamado Juan que fugia ferido junto a um cavaleiro. O cavaleiro estava morto e foi arrastado pelas estradas.",
 	"Durante a noite Ceres, Tilayra e Jean-Paul encontram próximos do acampamento uma carcaça animal, que rosna, porém foge de seu fogo.",
+	"Gwindach retorna de sua missão, falhando em caçar a harpia, seu corpo e orgulho precisando de um descanso.",
   ],
   comemorativa: false
 },
