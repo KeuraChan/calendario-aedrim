@@ -1317,6 +1317,16 @@ const eventosCampanha = [
 	],
   comemorativa: false
 },
+  {
+    ano: 4900,
+    estacao: "Verão",
+    dia: 29,
+    eventos: [
+      "Festival da Independência de Mihödir em Taverna do Dragão Dormente",
+    ],
+    comemorativa: false,
+    duracao: 2,
+  },
 {
   ano: 4900,
   estacao: "Verão",
