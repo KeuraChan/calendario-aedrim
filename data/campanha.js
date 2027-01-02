@@ -944,7 +944,7 @@ const eventosCampanha = [
     "Charlotte gasta 100 po para abrir uma conta no banco.",
     "Charlotte deposita 412 pc, 180 pp e 280 po.",
     "Varis se encontra com Lyra e dialoga com ela após a missa.",
-    "Vésperus convence Boris a lhe dar uma caixa de peças de couro para vender na estrada.",
+    "Vésperus convence Borin a lhe dar uma caixa de peças de couro para vender na estrada.",
     "Freya chega à Cidade-Taverna do Dragão Dormente e caminha até sua taverna.",
     "Charlotte é questionada por dois aventureiros sobre sua presença na invasão e outros detalhes."
   ],
