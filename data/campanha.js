@@ -746,7 +746,7 @@ const eventosCampanha = [
       "Vésperus investiga o grupo dos homens tatuados, gastando moedas para obter informações e se disfarçando para seguir suas pistas.",
       "Rafaella e a jovem elfa retornam à cidade, percebendo mudanças como fiscalização de documentos e reforço da segurança.",
       "Chista aceita missão para coletar sementes de Lírios de Morgana em vilarejo próximo e completa a tarefa, recebendo 3 po e uma Poção de Cura Maior.",
-      'Vésperus descobre que o grupo investigado são adoradores do deus Talhos, liderados por um homem chamado "Ira", junto de sua irmã e mãe.',
+      "Vésperus descobre que o grupo investigado são adoradores do deus Talhos, liderados por um homem, junto de sua irmã e mãe.",
     ],
     comemorativa: false,
   },
